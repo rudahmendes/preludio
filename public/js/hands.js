@@ -86,11 +86,13 @@ function prepare(id,mode){
  l.notes=rows.map(row=>row[0].n)
  l.fingers=rows.map(row=>row[0].f).join('')
  l.durations=rows.map((row,j)=>rows[j+1]?rows[j+1][0].t-row[0].t:Math.max(...row.map(e=>e.len)))
- l.key=id===6?tr('keyReduced'):[11,15,23,25].includes(id)?tr('keyBassAdapted'):id===7?tr('keyIntermediate'):tr('keyFull')
+ if(!l.isCustom){
+  l.key=id===6?tr('keyReduced'):[11,15,23,25].includes(id)?tr('keyBassAdapted'):id===7?tr('keyIntermediate'):tr('keyFull')
+  l.tip=tr('pieceTipDefault')
+ }
  if(loop)l.durations[rows.length-1]=(loop.b-loop.a+1)*barSize+rows[0][0].t-rows.at(-1)[0].t
  if(id===11){l.source=mutopia(37);l.teacher=currentLang==='en-US'?'Mutopia · Gymnopédie No. 1':'Mutopia · Gymnopédie n.º 1'}
  if(id===6)rows.forEach(row=>row.forEach(e=>{if(!e.left)e.f=[72,74,76,77].indexOf(e.n)+1}))
- l.tip=tr('pieceTipDefault')
  for(const b of document.querySelectorAll('[data-part]'))b.classList.toggle('active',b.dataset.part===mode)
 }
 function targets(j){

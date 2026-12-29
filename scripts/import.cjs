@@ -1,5 +1,6 @@
-const fs=require('node:fs')
-const data=fs.readFileSync('menuet.mid')
+const fs=require('node:fs'),path=require('node:path')
+const root=path.resolve(__dirname,'..')
+const data=fs.readFileSync(path.join(root,'public','assets','menuet.mid'))
 const ppq=data.readUInt16BE(12)
 let p=22+data.readUInt32BE(18)
 const end=p+8+data.readUInt32BE(p+4)
@@ -22,7 +23,7 @@ while(p<end){
 }
 const durations=beats.map((v,i)=>(beats[i+1]??12)-v)
 console.log(notes,durations)
-fs.writeFileSync('menuet.js','const menuet='+JSON.stringify({notes,durations})+'\n')
+fs.writeFileSync(path.join(root,'public','data','menuet.js'),'const menuet='+JSON.stringify({notes,durations})+'\n')
 const pitch={67:'G',69:'A',71:'B',72:'C',74:'D',76:'E',78:'F',79:'G'}
 let xml='<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><work><work-title>Menuet BWV Anh. 114, 1–4</work-title></work><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">'
 let time=0
@@ -33,4 +34,4 @@ notes.forEach((n,j)=>{
  time+=durations[j]
  if(time%3===0)xml+='</measure>'
 })
-fs.writeFileSync('menuet.musicxml',xml+'</part></score-partwise>')
+fs.writeFileSync(path.join(root,'public','assets','menuet.musicxml'),xml+'</part></score-partwise>')

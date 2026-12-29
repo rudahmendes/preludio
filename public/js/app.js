@@ -152,21 +152,24 @@ for(const m of ['guided','timed'])on(m,()=>{timed=m==='timed';reset()})
 $('#tempo').oninput=()=>reset()
 on('audioBtn',()=>{muted=!muted;$('#audioBtn').textContent=muted?tr('soundOff'):tr('soundOn');if(muted)voices.forEach((_,n)=>stopVoice(n))})
 on('library',()=>{
+ const lvls=levelsList()
+ const maxLvl=lvls.at(-1)||5
  const line=id=>{
   const l=localizedLesson(id,lessons[id])
-  return '<button data-id="'+id+'"><small>'+l.genre+' · '+'100% = '+reference(id)+' BPM '+(passed(id)?' ✓':'')+'</small>'+l.name+' · '+(scores[id]?modes.map(m=>(solved(id,m)?'✓ ':'')+localizedPart(m)).join(' / '):localizedPart(l.hand))+'</button>'
+  const badge=lessons[id]?.isCustom?'<span class="custom-badge">'+tr('libraryPersonalBadge')+'</span>':''
+  return '<button data-id="'+id+'"><small>'+l.genre+' · '+'100% = '+reference(id)+' BPM '+(passed(id)?' ✓':'')+badge+'</small>'+l.name+' · '+(scores[id]?modes.map(m=>(solved(id,m)?'✓ ':'')+localizedPart(m)).join(' / '):localizedPart(l.hand))+'</button>'
  }
- show('<h2>'+tr('libraryTitle')+'</h2><p>'+tr('libraryIntro')+'</p><select id="level">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===floorLevel?'selected':'')+'>'+tr('libraryLevelOption',{n})+'</option>').join('')+'</select><button id="raise">'+tr('libraryRaiseBtn')+'</button><p>'+tr('libraryRules')+'</p>'+[1,2,3,4,5].map(n=>'<h3>'+tr('libraryLevelHeading',{n})+'</h3>'+course.filter(id=>lessons[id].level===n).map(line).join('')).join('')+'<h3>'+tr('libraryTechHeading')+'</h3>'+[0,1,2,3,4].map(line).join('')+'<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/19673774/">'+tr('libraryPauseLink')+'</a><a target="_blank" rel="noopener" href="https://pianoadventures.com/product/adult-piano-adventures-all-in-one-course-book-1/">'+tr('libraryMethodLink')+'</a>')
+ show('<h2>'+tr('libraryTitle')+'</h2><p>'+tr('libraryIntro')+'</p><select id="level">'+lvls.map(n=>'<option value="'+n+'" '+(n===floorLevel?'selected':'')+'>'+tr('libraryLevelOption',{n})+'</option>').join('')+'</select><button id="raise">'+tr('libraryRaiseBtn')+'</button><p>'+tr('libraryRules')+'</p>'+lvls.map(n=>{const ids=course.filter(id=>lessons[id]?.level===n);return '<h3>'+tr('libraryLevelHeading',{n})+' <span class="level-count">· '+tr('libraryLevelCount',{count:ids.length})+'</span></h3>'+ids.map(line).join('')}).join('')+'<h3>'+tr('libraryTechHeading')+'</h3>'+[0,1,2,3,4].map(line).join('')+'<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/19673774/">'+tr('libraryPauseLink')+'</a><a target="_blank" rel="noopener" href="https://pianoadventures.com/product/adult-piano-adventures-all-in-one-course-book-1/">'+tr('libraryMethodLink')+'</a>')
  const choose=n=>{
   floorLevel=n
   try{localStorage.setItem('minimumLevel',n)}catch{}
   $('dialog').close();beginBlock(repertoire())
  }
  $('#level').onchange=e=>choose(+e.target.value)
- if(Math.max(floorLevel,lesson.level||1)===5){
+ if(Math.max(floorLevel,lesson.level||1)>=maxLvl){
   $('#raise').disabled=true;$('#raise').textContent=tr('libraryMaxLevel')
  }
- on('raise',()=>choose(Math.min(5,Math.max(floorLevel,lesson.level||1)+1)))
+ on('raise',()=>choose(Math.min(maxLvl,Math.max(floorLevel,lesson.level||1)+1)))
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{$('dialog').close();beginBlock(+b.dataset.id)})
 })
 on('skip',()=>beginBlock(reading?repertoire():after(lessons.indexOf(lesson))))
@@ -228,8 +231,8 @@ function refreshLocalizedUI(){
   drawScore()
  }else if(lesson){
   const idx=lessons.indexOf(lesson)
-  if(scores[idx]){
-   lesson.key=idx===6?tr('keyReduced'):[11,15].includes(idx)?tr('keyBassAdapted'):idx===7?tr('keyIntermediate'):tr('keyFull')
+  if(scores[idx]&&!lesson.isCustom){
+   lesson.key=idx===6?tr('keyReduced'):[11,15,23,25].includes(idx)?tr('keyBassAdapted'):idx===7?tr('keyIntermediate'):tr('keyFull')
    lesson.tip=tr('pieceTipDefault')
   }
   const loc=localizedLesson(idx,lesson)
@@ -250,7 +253,13 @@ const langBtn=$('#langToggle')
 if(langBtn)langBtn.onclick=()=>setLang(currentLang==='pt-PT'?'en-US':'pt-PT')
 applyStaticI18n()
 const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
-reset(journal.find(r=>r.index>=0)?.index??0)
+const lastIdx=journal.find(r=>r.index>=0)?.index??0
+reset(lessons[lastIdx]?lastIdx:0)
+if(typeof songsReady!=='undefined'){
+ songsReady.then(()=>{
+  if(!i&&!errors&&!demo&&!reading&&lastIdx>=100&&lessons[lastIdx])reset(lastIdx)
+ })
+}
 const stars=Array.from({length:95},()=>[Math.random(),Math.random(),Math.random()])
 function frame(t){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio

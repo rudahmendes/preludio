@@ -1,10 +1,11 @@
 const {chromium}=require(process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
-const {spawn}=require('node:child_process'),fs=require('node:fs'),assert=require('node:assert')
-const folder=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'preludio-'))
+const {spawn}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert')
+const root=path.resolve(__dirname,'..')
+const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'preludio-'))
 const url='http://127.0.0.1:18587'
 let server,browser
 async function start(){
- server=spawn(process.execPath,['server.cjs'],{env:{...process.env,PORT:'18587',DATA_DIR:folder},stdio:'inherit'})
+ server=spawn(process.execPath,[path.join(root,'server','server.cjs')],{cwd:root,env:{...process.env,PORT:'18587',DATA_DIR:folder},stdio:'inherit'})
  for(let j=0;j<40;j++){await new Promise(r=>setTimeout(r,100));try{if((await fetch(url)).ok)return}catch{}}
  throw Error('Servidor indisponível')
 }
@@ -185,6 +186,48 @@ await p.screenshot({path:'maos.png'});await p.evaluate(()=>reset(6));await p.cli
  assert(saved.some(r=>r.pedalStats?.some(s=>s[2])))
  console.log('pedal OK')
  console.log(result);assert.equal(result[0],totalAllRounds+6);assert(result[2].some(b=>b[3]?.bar===2));assert(result[1].length)
+
+ // Verify Custom Songs REST API (POST midiBase64 upsert, GET, frontend rendering, DELETE)
+ const sampleMidi=fs.readFileSync(path.join(root,'public','assets','menuet.mid')).toString('base64')
+ const songPayload={
+  slug:'test-custom-song',level:3,
+  name:{pt:'Estudo Personalizado',en:'Custom Study'},
+  genre:{pt:'Biblioteca pessoal',en:'Personal library'},
+  subtitle:{pt:'Teste API · piano solo',en:'API test · solo piano'},
+  teacher:{pt:'Biblioteca pessoal',en:'Personal library'},
+  tempo:88,meter:3,keySignature:'G',preferFlats:false,
+  pedal:{mode:'syncopated',rule:'per-bar',pt:'Pedal por compasso.',en:'Pedal per measure.'},
+  profile:{
+   dyn:'p–mf',intensity:'soft',youtubeUrl:'https://www.youtube.com/watch?v=50P1PV0_4XQ',youtubeBy:'Test Pianist',
+   pt:{touch:'Suave',art:'Legato',bal:'Direita em destaque.',tip:'Dica PT.',steps:['Passo 1','Passo 2']},
+   en:{touch:'Soft',art:'Legato',bal:'Right hand leads.',tip:'Tip EN.',steps:['Step 1','Step 2']}
+  },
+  midiBase64:sampleMidi,maxBars:4
+ }
+ const createRes=await fetch(url+'/api/songs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(songPayload)})
+ assert.equal(createRes.status,201)
+ const created=await createRes.json()
+ assert(created.id>=100&&created.slug==='test-custom-song')
+ const upsertRes=await fetch(url+'/api/songs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...songPayload,level:4})})
+ assert.equal(upsertRes.status,200)
+ assert.equal((await upsertRes.json()).id,created.id)
+ const cPage=await browser.newPage({viewport:{width:1280,height:850}})
+ await cPage.goto(url)
+ await cPage.evaluate(()=>ready)
+ const customOk=await cPage.evaluate(id=>{
+  reset(id,false,'juntas')
+  return {
+   loaded:!!lessons[id]?.isCustom,
+   level:lessons[id]?.level,
+   inCourse:course.includes(id),
+   pedalState:document.querySelector('#pedalGoal').dataset.state,
+   touchText:document.querySelector('#touchBadge').textContent
+  }
+ },created.id)
+ assert(customOk.loaded&&customOk.level===4&&customOk.inCourse&&customOk.pedalState==='change'&&customOk.touchText.includes('p–mf'))
+ const delRes=await fetch(url+'/api/songs/test-custom-song',{method:'DELETE'})
+ assert.equal(delRes.status,200)
+ console.log('custom songs API OK',customOk)
  }finally{server?.kill();await browser?.close()}
 })()
 
