@@ -1,12 +1,12 @@
 // Meter in quarter-note units, from the MIDI time signature or printed score.
-const meters={5:3,6:4,7:4,8:4,9:2,10:2,11:3,12:4,13:3,14:4,15:2}
+const meters={5:3,6:4,7:4,8:4,9:2,10:2,11:3,12:4,13:3,14:4,15:2,16:4,17:3,18:4,19:4,20:2,21:4,22:4,23:4,24:4,25:3}
 function signature(id,t){
  if(id===15&&t>=168&&t<232)return 'F'
- return ({5:'G',7:'F',9:'D',10:'G',11:'D',13:'F'})[id]||'C'
+ return ({5:'G',7:'F',9:'D',10:'G',11:'D',13:'F',17:'F',23:'G',24:'F'})[id]||'C'
 }
 const flatNames=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B']
 function spelling(n,t=0,id=lessons.indexOf(lesson)){
- const flat=signature(id,t)==='F'||[4,14].includes(id)||([8,12,15].includes(id)&&[3,8,10].includes(n%12))
+ const flat=signature(id,t)==='F'||[4,14,18,21,24].includes(id)||([8,12,15].includes(id)&&[3,8,10].includes(n%12))
  return (flat?flatNames:letters)[n%12]
 }
 let pieceId=-1,barSize=4,barCount=1,loop=null,turns=0,page=-1,marks=[],shownTick=-1,spelled=''

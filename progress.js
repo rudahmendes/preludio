@@ -98,7 +98,7 @@ on('history',()=>{
  showDrills()
  function render(){
   const filter=$('#scope').selectedIndex
-  const rows=journal.filter(r=>!filter||filter===(r.index===-1?1:r.index<4?2:[4,14].includes(r.index)?4:3))
+  const rows=journal.filter(r=>!filter||filter===(r.index===-1?1:r.index<4?2:[4,14,18,21,24].includes(r.index)?4:3))
   const table=stats(rows.slice(0,30))
   $('#map').replaceChildren()
   for(const [n,c] of Object.entries(table)){
