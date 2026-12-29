@@ -23,7 +23,7 @@ function drawScore(){
  $('#review span').textContent=tr('readingOctaveErrors',{count:wrongOctave})
 }
 function startReading(){
- reset();reading=true;paintPedal();document.body.classList.add('reading')
+ reset();reading=true;activeNotes=[];particles=[];paintPedal();document.body.classList.add('reading');wakeCanvas()
  $('#score').hidden=false
  $('#reading').textContent=tr('readingBack')
  $('#title').textContent=tr('readingTitle')
