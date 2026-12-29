@@ -23,7 +23,18 @@ for(const [list,chars,width] of [[white,'asdfghjklçzxcvbnm,.',1],[black,'wetyui
   keys[n].textContent=letters[n%12]+(n%12===0?Math.floor(n/12)-1:'')
  })
 }
-let events=[],reading=false,lesson,i,errors,run,times,misses,demo=false,timed=false,muted=false,start,from=0,particles=[]
+let events=[],reading=false,lesson,i,errors,run,times,misses,demo=false,timed=false,muted=false,start,from=0,particles=[],activeNotes=[]
+function activateNote(e,t){
+ if(!e)return
+ const durMs=Math.max(220,beat()*(e.len||1))
+ activeNotes=activeNotes.filter(a=>a.n!==e.n)
+ activeNotes.push({
+  n:e.n,left:!!e.left,f:e.f||'',len:e.len||1,
+  accidental:spelling(e.n,e.t||0)[1]||'',
+  hitTime:t,durMs,
+  endTick:e.t!=null?e.t+(e.len||1):null
+ })
+}
 const now=()=>performance.now(),beat=()=>60000/$('#tempo').value
 const interval=j=>beat()*(lesson.durations?.[j]??1)
 function show(html){
@@ -34,10 +45,10 @@ function reset(index=lessons.indexOf(lesson),listen=false,mode){
  checkpoint();cleanTurns=0;turns=0
  prepare(index,mode||(lesson===lessons[index]?lesson.hand:suggestedPart(index)))
  reading=false;document.body.classList.remove('reading');$('#score').hidden=true;$('#reading').textContent='Leitura de oitavas';$('#next').textContent='Continuar';$('#reset').onclick=()=>reset()
- for(const k of Object.values(keys))k.classList.remove('ok','bad')
+ for(const k of Object.values(keys))k.classList.remove('ok','bad','held','held-lh')
  voices.forEach((_,n)=>stopVoice(n))
  if(lesson!==lessons[index])$('#tempo').value=lessons[index].tempo
- events=[];lesson=lessons[index];demo=listen;i=errors=run=0;times=[];misses={};particles=[]
+ events=[];lesson=lessons[index];demo=listen;i=errors=run=0;times=[];misses={};particles=[];activeNotes=[]
  $('#meta').textContent=lesson.genre.toUpperCase()+(lesson.level?'　 /　 NÍVEL '+lesson.level:'　 /　 TÉCNICA')
  $('#title').textContent=lesson.name
  $('#info').textContent=lesson.key+' · '+(lesson.hand==='juntas'?'Ambas as mãos':'Mão '+lesson.hand)+' · '+lesson.notes.length+' entradas'
@@ -90,7 +101,8 @@ function hit(n,v=88,eventTime=now()){
  if(!row.length)return
  if(timed&&firstAttack&&t-firstAttack>190){logAttack(true);collected.clear();firstAttack=0;errors++;run=0;misses[row[0].n]=(misses[row[0].n]||0)+1}
  if(collected.has(n))return
- const target=row.filter(e=>!collected.has(e.n)).sort((a,b)=>Math.abs(a.n-n)-Math.abs(b.n-n))[0].n
+ const targetObj=row.filter(e=>!collected.has(e.n)).sort((a,b)=>Math.abs(a.n-n)-Math.abs(b.n-n))[0]
+ const target=targetObj.n
  events.push([target,n,0]);const right=n===target
  if(k){k.classList.add(right?'ok':'bad');setTimeout(()=>k.classList.remove('ok','bad'),240)}
  if(!right){logAttack(true)
@@ -100,6 +112,7 @@ function hit(n,v=88,eventTime=now()){
  }
  if(!collected.size)firstAttack=t
  collected.add(n)
+ activateNote(targetObj,t)
  if(collected.size<row.length){
   update();$('#feedback').textContent=timed?'Toca o acorde em conjunto.':'Completa as notas iluminadas para avançar.'
   return
@@ -220,11 +233,58 @@ function frame(t){
   if(i===lesson.notes.length&&loop){turns++;i=0}
   if(i===lesson.notes.length){reset()}
   else{
-   if(!muted)for(const e of targets(i))sound(e.n,88,beat()*e.len/1000*.97)
-   advance(Math.max(t-35,start+duration));duration=interval(i-1)
+   const firedAt=Math.max(t-35,start+duration)
+   for(const e of targets(i)){
+    if(!muted)sound(e.n,88,beat()*e.len/1000*.97)
+    activateNote(e,firedAt)
+   }
+   advance(firedAt);duration=interval(i-1)
   }
  }
  const step=h/(lesson.durations?.includes(.25)?2.7:5.5),bw=Math.min(54,w/white.length*.67)
+ const curTick=lesson.rows?.[i]?.[0]?.t??null
+ const heldMap=new Map()
+ if(!reading){
+  activeNotes=activeNotes.filter(a=>{
+   const timeRem=Math.max(0,Math.min(1,1-Math.max(0,t-a.hitTime)/a.durMs))
+   const scoreRem=!demo&&!timed&&a.endTick!=null&&curTick!=null?Math.max(0,Math.min(1,(a.endTick-curTick)/a.len)):0
+   const rem=demo||timed?timeRem:Math.max(timeRem,scoreRem)
+   if(rem<=0.005)return false
+   heldMap.set(a.n,a.left)
+   const cx=w*x[a.n],fullH=Math.max(16,step*.87*a.len),visH=Math.max(6,fullH*rem)
+   const wide=a.accidental?Math.max(bw,22):bw
+   pen.save()
+   pen.globalAlpha=Math.min(1,.42+.58*Math.min(1,rem*3))*(cx<175&&h-visH<62?.68:1)
+   pen.shadowColor=!a.left?'#5ce6c4':'#c4a5ff';pen.shadowBlur=18
+   const grad=pen.createLinearGradient(0,h-visH,0,h)
+   grad.addColorStop(0,!a.left?'#2ab896':'#835cd6')
+   grad.addColorStop(1,!a.left?'#a6ffe8':'#ebddff')
+   pen.fillStyle=grad
+   pen.beginPath();pen.roundRect(cx-wide/2,h-visH,wide,visH,[a.accidental?4:8,a.accidental?4:8,2,2]);pen.fill()
+   if(a.accidental){
+    pen.shadowBlur=0
+    pen.fillStyle=a.accidental==='♯'?'#f2c97d':'#ff9ec7'
+    pen.fill()
+    pen.strokeStyle=a.left?'#6d42c7':'#0b8a6e';pen.lineWidth=2;pen.stroke()
+   }
+   pen.shadowBlur=0
+   pen.fillStyle='#ffffffcc'
+   pen.fillRect(cx-wide/2+2,h-3,wide-4,3)
+   if(visH>=20){
+    pen.fillStyle='#081814'
+    pen.font='700 '+(a.accidental?12.5:13.5)+'px Inter, Segoe UI, sans-serif'
+    pen.textAlign='center'
+    pen.fillText((a.accidental||'')+a.f,cx,h-Math.min(visH/2,18)+5)
+   }
+   pen.restore()
+   return true
+  })
+ }else activeNotes=[]
+ for(const [n,k] of Object.entries(keys)){
+  const isHeld=heldMap.has(+n)
+  k.classList.toggle('held',isHeld)
+  k.classList.toggle('held-lh',isHeld&&!!heldMap.get(+n))
+ }
  let y=h-step*from*(duration/beat())*Math.max(0,1-(t-start)/(demo||timed?duration:220))
  if(demo&&i===0)y=h-step*Math.max(0,1-(t-start)/duration)
  for(let j=i;!reading&&j<lesson.notes.length&&y>0;j++){

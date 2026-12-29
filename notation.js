@@ -34,6 +34,7 @@ function setLoop(a,b){
 function loopRestart(t){
  turns++
  i=0;events=[];misses={};times=[];run=errors=0;start=t;from=1
+ if(typeof activeNotes!=='undefined')activeNotes=[]
  collected.clear();firstAttack=0;update()
 }
 function pagesize(){return Math.min(4,Math.max(1,Math.floor($('#music').clientWidth/325)))}

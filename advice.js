@@ -46,6 +46,8 @@ function renderPedal(j){
 function comparePedal(){
  const mismatch=physical!==null&&!demo&&!reading&&lesson?.rows&&expectedPedal!==physical
  $('#pedal').style.color=mismatch?'#ffcd72':physical?'var(--mint)':''
+ const goal=$('#pedalGoal')
+ if(goal)goal.dataset.mismatch=mismatch?'true':''
 }
 function lessonAdvice(){
  const [author,link,tip,pedalTip]=guidance[pieceId]
