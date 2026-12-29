@@ -1,0 +1,19 @@
+# Local database & runtime artifacts
+data/
+*.sqlite*
+*.zip
+*.png
+
+# Local reference PDFs & raw audio samples (already bundled in samples.js)
+fontes/
+piano-samples/
+
+# Local-only MIDI conversion & one-off migration helpers
+full.cjs
+select.cjs
+transform.cjs
+
+# Dependencies & OS files
+node_modules/
+.DS_Store
+Thumbs.db

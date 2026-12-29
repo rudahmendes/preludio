@@ -1,0 +1,6 @@
+data
+*.sqlite*
+*.zip
+*.png
+.git
+fontes

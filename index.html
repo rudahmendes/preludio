@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prelúdio · Piano</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><svg width="32" height="32" viewBox="0 0 32 32" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 13v10M12 5v22M20 9v14M28 4v13"/></svg>Prelúdio</strong><span class="space"></span><span id="pedal">NP-12 · Pedal —</span><button id="history">Evolução</button><button id="session">Sessão · 30 min</button><button id="audioBtn">Som ligado</button><button id="midi">◉　Ligar MIDI</button><button id="help" aria-label="Ajuda">?</button></header>
+<main>
+<section class="top"><div><small id="meta"></small><h1 id="title"></h1><div id="info"></div><a id="source" target="_blank" rel="noopener"></a></div><div class="tools"><button id="reading">Leitura de oitavas</button> <button id="library">☰　Plano de estudo</button></div></section>
+<section id="hands" hidden><div class="group"><button data-part="direita">Direita</button><button data-part="esquerda">Esquerda</button><button data-part="juntas">Ambas</button></div><button id="pedalGoal" title="Indicações de pedal"></button><button id="advice">Dicas da peça ↗</button><span><b style="color:#ffcd72">♯ Sustenido</b>　<b style="color:#ffaacf">♭ Bemol</b>　·　1 polegar → 5 mindinho</span></section><article>
+<div id="music" hidden>
+<section id="transport">
+<button id="sheetToggle">Pauta ▾</button><b id="measure"></b>
+<button id="previousPage" aria-label="Compassos anteriores">‹</button><button id="nextPage" aria-label="Compassos seguintes">›</button>
+<span>Loop</span><input id="barA" aria-label="Primeiro compasso" type="number" min="1" value="1"> até <input id="barB" aria-label="Último compasso" type="number" min="1" value="1">
+<button id="repeat">↻ Repetir</button><button id="whole">Peça inteira</button>
+</section>
+<div id="staves"></div></div>
+<div id="sky"><canvas></canvas><div id="score" hidden></div><div id="cue"></div><div id="hand"></div></div>
+<div id="keys"></div>
+<div id="progress"><div></div></div>
+<section class="controls"><button id="reset" title="Recomeçar">↺</button><button id="play">▶　Ouvir</button><div class="group"><button id="guided">Guiado</button><button id="timed">Ritmo</button></div><div class="speed"><input id="tempo" type="hidden" value="60"><span>25%</span><input id="percent" list="normalTempo" aria-label="Andamento em percentagem" type="range" min="25" max="125" step="1"><datalist id="normalTempo"><option value="100"></option></datalist><span>125%</span><div><output></output><button type="button" id="tempoBase" title="Voltar a 100%"></button></div></div><button id="skip">Seguinte ›</button><button id="extra">+10 min</button><b id="count"></b></section>
+</article>
+<div id="pedalResult" role="status" hidden></div><footer><div><small>ORIENTAÇÃO</small><p id="feedback" aria-live="polite"></p></div><div><small>PRECISÃO</small><p id="accuracy"></p></div><div><small>SEQUÊNCIA</small><p id="streak"></p></div></footer><section id="review"><span></span><button id="next">Continuar</button></section>
+<p class="credit">Salamander Grand Piano · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> · <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener">Amostras via Tone.js</a></p></main><dialog><form method="dialog"><button aria-label="Fechar">×</button></form><div id="content"></div></dialog>
+<script src="menuet.js"></script><script src="samples.js"></script><script src="engine.js"></script><script src="extracts.js"></script><script src="course.js"></script><script src="practice.js"></script><script src="scores.js"></script><script src="hands.js"></script><script src="vexflow.js"></script><script src="notation.js"></script><script src="adaptive.js"></script><script src="advice.js"></script><script src="tempo.js"></script><script src="pedal-score.js"></script><script src="app.js"></script><script src="reading.js"></script><script src="progress.js"></script></html>
+
+
+
+
+
+
+
+
+
+
+
+
