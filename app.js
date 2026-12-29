@@ -69,7 +69,7 @@ function update(){
  }).filter(Boolean).join('\n'):'Concluído'
  $('#hand').innerHTML=row.length?sides.map(left=>{
   const active=row.filter(e=>e.left===left).map(e=>e.f)
-  return '<div>'+('<svg viewBox="0 0 110 120"><g transform="'+(left?'translate(110 0) scale(-1 1)':'')+'"><path stroke="#ffffff70" fill="#ffffff0e" stroke-width="2" d="M40 114 Q35 98 9 69 Q1 49 18 58 L32 72 V26 Q40 9 48 26 V55 V15 Q56 -1 64 15 V55 V22 Q72 6 80 22 V61 V39 Q88 23 96 39 V81 Q96 94 85 114"/></g>'+[13,40,56,72,88].map((a,j)=>'<circle cx="'+(left?110-a:a)+'" cy="'+[62,25,14,22,39][j]+'" r="9" fill="'+(active.includes(j+1)?(left?'#c9afff':'#86f0d7'):'#343b50')+'"/><text text-anchor="middle" x="'+(left?110-a:a)+'" y="'+[66,29,18,26,43][j]+'" font-size="12" fill="'+(active.includes(j+1)?'black':'white')+'">'+(j+1)+'</text>').join('')+'</svg>')+(left?'Esquerda':'Direita')+'</div>'
+  return '<div>'+('<svg viewBox="0 0 110 120"><g transform="'+(left?'translate(110 0) scale(-1 1)':'')+'"><path stroke="#e2e8f880" fill="#ffffff12" stroke-width="2" d="M40 114 Q35 98 9 69 Q1 49 18 58 L32 72 V26 Q40 9 48 26 V55 V15 Q56 -1 64 15 V55 V22 Q72 6 80 22 V61 V39 Q88 23 96 39 V81 Q96 94 85 114"/></g>'+[13,40,56,72,88].map((a,j)=>'<circle cx="'+(left?110-a:a)+'" cy="'+[62,25,14,22,39][j]+'" r="9.5" fill="'+(active.includes(j+1)?(left?'#c4a5ff':'#5ce6c4'):'#2a3145')+'"/><text text-anchor="middle" x="'+(left?110-a:a)+'" y="'+[66,29,18,26,43][j]+'" font-size="11.5" font-weight="700" fill="'+(active.includes(j+1)?'#071814':'#e6eaf5')+'">'+(j+1)+'</text>').join('')+'</svg>')+(left?'Esquerda':'Direita')+'</div>'
  }).join(''):''
  $('#count').textContent=i+' / '+lesson.notes.length
  $('#progress div').style.width=100*i/lesson.notes.length+'%'
@@ -179,24 +179,42 @@ on('midi',async()=>{
  }catch{show('<h2>MIDI indisponível</h2>Abre no Chrome ou Edge e permite o acesso a dispositivos MIDI nas definições do site. Podes continuar com as letras do teclado.')}
 })
 wireTempo();wireParts();wireSheet();on('advice',lessonAdvice);on('pedalGoal',lessonAdvice)
+const themeBtn=$('#themeToggle')
+function applyTheme(next){
+ document.documentElement.dataset.theme=next
+ if(themeBtn)themeBtn.setAttribute('aria-pressed',String(next==='light'))
+ const metaTheme=document.querySelector('meta[name="theme-color"]')
+ if(metaTheme)metaTheme.content=next==='light'?'#f6f3ec':'#090b10'
+ try{localStorage.setItem('preludio.theme',next)}catch{}
+}
+if(themeBtn){
+ applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark')
+ themeBtn.onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light')
+}
+const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
 reset(journal.find(r=>r.index>=0)?.index??0)
-const stars=Array.from({length:110},()=>[Math.random(),Math.random(),Math.random()])
+const stars=Array.from({length:95},()=>[Math.random(),Math.random(),Math.random()])
 function frame(t){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);pen.setTransform(d,0,0,d,0,0)
  }
  pen.clearRect(0,0,w,h)
+ const calm=!!reducedMotion?.matches
  for(const [a,b,c] of stars){
-  pen.fillStyle='rgba(204,236,255,'+(.3+.23*Math.sin(a*80+t*.001))+')'
-  pen.fillRect(a*w,(b*h-t*.008*c%h+h)%h,1+c,1+c)
+  const alpha=calm?.26:.26+.2*Math.sin(a*80+t*.0009)
+  const sy=calm?b*h:(b*h-t*.006*c%h+h)%h
+  pen.fillStyle='rgba(206,232,255,'+alpha+')'
+  pen.fillRect(a*w,sy,1+c*.9,1+c*.9)
  }
- for(let j=0;j<30;j++){
-  pen.beginPath()
-  for(let a=0;a<=100;a++)pen.lineTo(a*w/100,h*(.53+.15*Math.sin(a*.075+t*.00038+j*.023)+.085*Math.cos(a*.12-t*.0002)+j*.004))
-  pen.strokeStyle='#acbaff0a';pen.stroke()
+ if(!calm){
+  for(let j=0;j<24;j++){
+   pen.beginPath()
+   for(let a=0;a<=100;a++)pen.lineTo(a*w/100,h*(.54+.14*Math.sin(a*.075+t*.00034+j*.025)+.08*Math.cos(a*.11-t*.00018)+j*.004))
+   pen.strokeStyle='#a8bdf809';pen.stroke()
+  }
  }
- for(let j=0;j<=white.length;j++){pen.fillStyle='#ffffff0b';pen.fillRect(j*w/white.length,0,1,h)}
+ for(let j=0;j<=white.length;j++){pen.fillStyle='#ffffff0a';pen.fillRect(j*w/white.length,0,1,h)}
  let duration=i?interval(i-1):loop&&turns&&from?interval(lesson.notes.length-1):beat()
  if(demo&&t-start>=duration){
   if(i===lesson.notes.length&&loop){turns++;i=0}
@@ -212,28 +230,28 @@ function frame(t){
  for(let j=i;!reading&&j<lesson.notes.length&&y>0;j++){
   for(const e of targets(j)){
   if(j===i&&collected.has(e.n))continue
-  const n=e.n,cx=w*x[n],bh=Math.max(14,step*.87*e.len)
+  const n=e.n,cx=w*x[n],bh=Math.max(16,step*.87*e.len)
   pen.save()
-  pen.globalAlpha=Math.min(1,y/step) * (cx<175 && y<85 ? .18 : 1)
-  pen.shadowColor=!e.left?'#50ffd6':'#b598ff';pen.shadowBlur=16
+  pen.globalAlpha=Math.min(1,y/step) * (cx<185 && y<92 ? .22 : 1)
+  pen.shadowColor=!e.left?'#5ce6c4':'#c4a5ff';pen.shadowBlur=14
   const grad=pen.createLinearGradient(0,y-bh,0,y)
-  grad.addColorStop(0,!e.left?'#38bbaa':'#896bda');grad.addColorStop(1,!e.left?'#aaffdf':'#e9d8ff')
+  grad.addColorStop(0,!e.left?'#2ab896':'#835cd6');grad.addColorStop(1,!e.left?'#8ef5da':'#dfd0ff')
   const accidental=spelling(n,e.t)[1]
-  const wide=accidental?Math.max(bw,21):bw
-  pen.fillStyle=grad;pen.beginPath();pen.roundRect(cx-wide/2,y-bh,wide,bh,accidental?3:7);pen.fill()
+  const wide=accidental?Math.max(bw,22):bw
+  pen.fillStyle=grad;pen.beginPath();pen.roundRect(cx-wide/2,y-bh,wide,bh,accidental?4:8);pen.fill()
   if(accidental){
    pen.shadowBlur=0
-   pen.fillStyle=accidental==='♯'?'#ffcd72':'#ffaacf'
+   pen.fillStyle=accidental==='♯'?'#f2c97d':'#ff9ec7'
    pen.fill()
-   pen.strokeStyle=e.left?'#8454c4':'#117e68';pen.lineWidth=2;pen.stroke()
+   pen.strokeStyle=e.left?'#6d42c7':'#0b8a6e';pen.lineWidth=2;pen.stroke()
   }
-  pen.shadowBlur=0;pen.fillStyle='#102236';pen.font='bold '+(accidental?13:14)+'px Segoe UI';pen.textAlign='center';pen.fillText((accidental||'')+e.f,cx,y-Math.min(bh/2,18)+5)
+  pen.shadowBlur=0;pen.fillStyle='#081814';pen.font='700 '+(accidental?12.5:13.5)+'px Inter, Segoe UI, sans-serif';pen.textAlign='center';pen.fillText((accidental||'')+e.f,cx,y-Math.min(bh/2,18)+5)
   pen.restore()}y-=step*interval(j)/beat()
  }
- particles=particles.filter(p=>t-p.t<800)
+ particles=calm?[]:particles.filter(p=>t-p.t<750)
  for(const p of particles){
-  const age=Math.max(0,(t-p.t)/800)
-  pen.fillStyle='rgba(177,255,235,'+(1-age)+')'
+  const age=Math.max(0,(t-p.t)/750)
+  pen.fillStyle='rgba(142,245,218,'+(1-age)+')'
   pen.fillRect(w*x[p.n]+p.u*age,h-p.v*age,3,3)
  }
  requestAnimationFrame(frame)
