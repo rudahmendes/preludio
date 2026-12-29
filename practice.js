@@ -1,22 +1,22 @@
 const journalKey='preludio.scales.v1'
 let journal=[],sessionCount=0,localOnly=false
 try{journal=JSON.parse(localStorage.getItem(journalKey)||'[]')}catch{localOnly=true}
-const dateLabel=r=>new Date(r.date).toLocaleDateString('pt-PT')
+const dateLabel=r=>new Date(r.date).toLocaleDateString(currentLang)
 const lastFor=(index,part)=>journal.find(r=>!r.practice&&r.index===index&&(!part||r.part===part))
 function recommend(index){
  const r=lastFor(index,scores[index]?lesson.hand:null)
- if(!r||r.errors||!pedalPass(r))return [index,false,'Guiado']
- if(!r.timed||r.deviation>0.15)return [index,true,'Ritmo']
- if(scores[index]&&!solved(index,'juntas'))return [index,false,'Guiado']
- return [after(index),false,'Guiado']
+ if(!r||r.errors||!pedalPass(r))return [index,false,tr('guided')]
+ if(!r.timed||r.deviation>0.15)return [index,true,tr('timed')]
+ if(scores[index]&&!solved(index,'juntas'))return [index,false,tr('guided')]
+ return [after(index),false,tr('guided')]
 }
 function review(index){
  const r=lastFor(index,scores[index]?lesson.hand:null)
  const [next,mode,label]=recommend(index)
- const dest=lessons[next]
+ const dest=localizedLesson(next,lessons[next])
  const part=scores[next]?(next===index&&!solved(index,lesson.hand)?lesson.hand:suggestedPart(next)):dest.hand
- const summary=r?dateLabel(r)+' · '+(r.timed?'Ritmo':'Guiado')+' · '+r.tempo+' BPM · '+r.errors+' erros. ':''
- $('#review span').textContent=(localOnly?'Sem gravação local. ':'')+summary+(sessionCount===3?'Sugestão de pausa de 5 minutos. ':'')+'A seguir em '+label+' — '+dest.name+' · '+part+'.'
+ const summary=r?tr('reviewSummary',{date:dateLabel(r),mode:r.timed?tr('timed'):tr('guided'),tempo:r.tempo,errors:r.errors}):''
+ $('#review span').textContent=(localOnly?tr('reviewNoLocal'):'')+summary+(sessionCount===3?tr('reviewBreak'):'')+tr('reviewNext',{mode:label,name:dest.name,part:localizedPart(part)})
  on('next',()=>{timed=mode;reset(next,false,part)})
 }
 function record(){

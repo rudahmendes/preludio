@@ -33,8 +33,8 @@ function finishTurn(t){
   next=Math.min(Math.max(drillGoal,bpm),bpm+3)
   cleanTurns=0
  }else if(timed&&errors+footErrors>=2)next=Math.max(Math.round(reference(pieceId)*.25),bpm-3)
- const text=next!==bpm?'Novo andamento · '+next+' BPM':!timed?'Usa Ritmo para acelerar.':ok?(bpm>=drillGoal?'Objetivo atingido.':cleanTurns+' / 2 voltas certas'):'Tenta manter cada intervalo dentro de 15%.'
- $('#feedback').textContent='Volta '+(turns+1)+' · '+errors+' erros de notas · '+footErrors+' de pedal. '+text
+ const text=next!==bpm?tr('turnNewTempo',{bpm:next}):!timed?tr('turnUseTimed'):ok?(bpm>=drillGoal?tr('turnGoalReached'):tr('turnCleanProgress',{clean:cleanTurns})):tr('turnKeepInterval')
+ $('#feedback').textContent=tr('turnFeedback',{turn:turns+1,errors,footErrors,detail:text})
  $('#tempo').value=next;tempoView();roundTempo=next;resetPedalScore(true)
  loopRestart(t)
 }
@@ -94,7 +94,10 @@ function priorities(){
  }
  return list.sort((a,b)=>b.score-a.score)
 }
-function exerciseLabel(d){return lessons[d.index].name+' · c. '+d.bar+' · '+d.part}
+function reasonLabel(reason){
+ return reason==='pedal'?tr('reasonPedal'):reason==='notas ou acordes'?tr('reasonNotes'):tr('reasonRhythm')
+}
+function exerciseLabel(d){return localizedLesson(d.index,lessons[d.index]).name+(currentLang==='en-US'?' · m. ':' · c. ')+d.bar+' · '+localizedPart(d.part)}
 function startDrill(d){
  checkpoint()
  timed=true;loop=null
@@ -113,17 +116,17 @@ function startDrill(d){
  $('#tempo').value=Math.max(Math.round(reference(d.index)*.25),Math.min(d.goal,bpm))
  setLoop(a,b)
  drillGoal=d.goal;cleanTurns=0
- $('#feedback').textContent='Reforço do compasso '+d.bar+' · '+d.reason+'. Duas voltas certas aumentam 3 BPM até '+d.goal+' BPM.'
+ $('#feedback').textContent=tr('drillStart',{bar:d.bar,reason:reasonLabel(d.reason),goal:d.goal})
 }
 function showDrills(){
  const parent=$('#drills'),drills=priorities().slice(0,4)
  parent.replaceChildren()
  const p=document.createElement('p')
- p.textContent=drills.length?'Escolhe um compasso para praticar agora. A sessão inclui até dois blocos de 3 minutos.':'Ainda não há compassos a reforçar. Toca uma peça para registar resultados.'
+ p.textContent=drills.length?tr('drillsIntro'):tr('drillsEmpty')
  parent.append(p)
  for(const d of drills){
   const button=document.createElement('button')
-  button.textContent=exerciseLabel(d)+' · '+d.reason+' → '+d.goal+' BPM'
+  button.textContent=exerciseLabel(d)+' · '+reasonLabel(d.reason)+' → '+d.goal+' BPM'
   button.onclick=()=>{$('dialog').close();startDrill(d)}
   parent.append(button)
  }

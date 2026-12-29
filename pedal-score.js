@@ -14,8 +14,8 @@ function pedalSummary(r){
  if(grade===null)return ''
  const rows=r.pedalStats
  const counts=[3,4,5,6,7,8].map(k=>rows.reduce((s,a)=>s+a[k],0))
- const tags=['pressão cedo','pressão tarde','libertação cedo','libertação tarde','em falta','extra']
- return ' · Pedal '+grade+'%'+counts.map((v,j)=>v?' · '+v+' '+tags[j]:'').join('')
+ const tags=tr('pedalTags')
+ return tr('pedalSummaryTag',{grade})+counts.map((v,j)=>v?' · '+v+' '+tags[j]:'').join('')
 }
 function resetPedalScore(keepMessage=false){
  clearTimeout(pedalTimer);clearTimeout(endingTimer)
@@ -29,7 +29,7 @@ function paintPedal(){
  panel.hidden=!lesson?.rows||demo||reading
  if(panel.hidden)return
  const mark=pedalMark({pedalStats})
- panel.textContent=physical===null?'Pedal sem avaliação · pressiona e solta para ativar':(mark===null?'Pedal pronto':'Pedal '+mark+'%')+(lastPedalMessage?' · '+lastPedalMessage:'')
+ panel.textContent=physical===null?tr('pedalNoEval'):(mark===null?tr('pedalReady'):tr('pedalScore',{mark}))+(lastPedalMessage?' · '+lastPedalMessage:'')
  panel.classList.toggle('warn',mark!==null&&mark<80)
 }
 function pedalSignal(value,t){
@@ -51,9 +51,9 @@ function pedalAction(bar,kind,delta,problem){
  s[1]++
  if(!problem)return
  s[2]++;s[problem]++
- const action=kind?'Pressionaste':'Soltaste'
- const detail=problem===7?(kind?'Faltou pressionar':'Faltou soltar'):problem===8?(kind?'Pedal desnecessário':'Soltaste sem indicação'):action+' '+Math.round(Math.abs(delta))+' ms '+(delta<0?'cedo':'tarde')
- lastPedalMessage='c. '+bar+' · '+detail
+ const action=kind?tr('pedalPressed'):tr('pedalReleased')
+ const detail=problem===7?(kind?tr('pedalMissedPress'):tr('pedalMissedRelease')):problem===8?(kind?tr('pedalExtraPress'):tr('pedalExtraRelease')):tr('pedalDeltaDetail',{action,ms:Math.round(Math.abs(delta)),when:delta<0?tr('earlyWord'):tr('lateWord')})
+ lastPedalMessage=(currentLang==='en-US'?'m. ':'c. ')+bar+' · '+detail
 }
 function settlePedal(cutoff=Infinity){
  const p=pedalPending
@@ -115,9 +115,9 @@ function endPedalAssessment(t,done){
   done()
  }
  if(previousGoal){
-  $('#pedalGoal').textContent='↓ Mantém até ao fim'
+  $('#pedalGoal').textContent=tr('pedalCueHoldEnd')
   endingTimer=setTimeout(()=>{
-   $('#pedalGoal').textContent='↑ Solta agora'
+   $('#pedalGoal').textContent=tr('pedalCueReleaseNow')
    endingTimer=setTimeout(()=>finishPending?.(),loop?160:420)
   },Math.max(0,releaseAt-now()))
  }else endingTimer=setTimeout(()=>finishPending?.(),Math.max(0,Math.min(350,gap*.55)+t-now()))

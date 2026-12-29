@@ -26,7 +26,7 @@ function setLoop(a,b){
  b=Math.min(barCount,Math.max(1,Math.trunc(b)||a))
  if(b<a)[a,b]=[b,a]
  if(!parts.get(pieceId).some(row=>row[0].t>=(a-1)*barSize&&row[0].t<b*barSize&&row.some(e=>lesson.hand==='juntas'||e.left===(lesson.hand==='esquerda')))){
-  $('#feedback').textContent='Essa mão está em pausa. Seleciona outros compassos ou escolhe Ambas.';return
+  $('#feedback').textContent=tr('handPaused');return
  }
  $('#barA').value=a;$('#barB').value=b
  loop={a,b};turns=0;reset(undefined,demo)
@@ -34,11 +34,12 @@ function setLoop(a,b){
 function loopRestart(t){
  turns++
  i=0;events=[];misses={};times=[];run=errors=0;start=t;from=1
+ if(typeof activeNotes!=='undefined')activeNotes=[]
  collected.clear();firstAttack=0;update()
 }
 function pagesize(){return Math.min(4,Math.max(1,Math.floor($('#music').clientWidth/325)))}
 function wireSheet(){
- on('sheetToggle',()=>{$('#staves').hidden=!$('#staves').hidden;$('#sheetToggle').textContent=$('#staves').hidden?'Pauta ▸':'Pauta ▾';page=-1;update()})
+ on('sheetToggle',()=>{$('#staves').hidden=!$('#staves').hidden;$('#sheetToggle').textContent=$('#staves').hidden?tr('sheetClosed'):tr('sheetOpen');page=-1;update()})
  on('previousPage',()=>drawPage(Math.max(1,page-pagesize())))
  on('nextPage',()=>drawPage(Math.min(barCount,page+pagesize())))
  on('repeat',()=>setLoop(+$('#barA').value,+$('#barB').value))
@@ -53,7 +54,7 @@ function drawPage(first){
   const wrap=document.createElement('button')
   wrap.className='measure'+(loop&&bar>=loop.a&&bar<=loop.b?' chosen':'')
   wrap.dataset.bar=bar
-  wrap.title='Compasso '+bar+' · Clica para repetir ou usa Shift para alargar'
+  wrap.title=tr('measureTitle',{bar})
   wrap.setAttribute('aria-label',wrap.title)
   wrap.onclick=e=>setLoop(e.shiftKey?+$('#barA').value:bar,bar)
   box.append(wrap)
@@ -136,7 +137,7 @@ function syncSheet(current){
  }
  if(!lesson.rows||reading)return
  const bar=Math.floor(t/barSize)+1
- $('#measure').textContent='Compasso '+bar+' / '+barCount+(loop?' · ↻ '+(turns+1):'')
+ $('#measure').textContent=tr('measureLabel',{bar,total:barCount})+(loop?' · ↻ '+(turns+1):'')
  $('#repeat').classList.toggle('on',!!loop)
  if($('#staves').hidden)return
  if(page<1||bar<page||bar>=page+pagesize())drawPage(1+Math.floor((bar-1)/pagesize())*pagesize())

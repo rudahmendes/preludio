@@ -8,7 +8,7 @@ function tempoView(){
  slider.disabled=demo
  slider.value=Math.round(100*bpm/base)
  $('output').textContent=slider.value+'% · '+bpm+' BPM'
- $('#tempoBase').textContent='100% = '+base+' · '+(midiTempos[id]?'MIDI':'estudo')
+ $('#tempoBase').textContent='100% = '+base+' · '+(midiTempos[id]?'MIDI':tr('tempoStudy'))
  slider.setAttribute('aria-valuetext',$('output').textContent)
 }
 function wireTempo(){
