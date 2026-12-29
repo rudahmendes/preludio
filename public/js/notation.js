@@ -15,9 +15,15 @@ function spelling(n,t=0,id=lessons.indexOf(lesson)){
 }
 let pieceId=-1,barSize=4,barCount=1,loop=null,turns=0,page=-1,marks=[],shownTick=-1,spelled=''
 function barAt(j){return Math.floor((lesson.rows?.[j]?.[0].t||0)/barSize)+1}
+function syncLayoutClasses(){
+ const hasMusic=!$('#music').hidden
+ document.body.classList.toggle('has-music',hasMusic)
+ document.body.classList.toggle('has-staves',hasMusic&&!$('#staves').hidden)
+}
 function setPiece(id){
  if(pieceId!==id){loop=null;pieceId=id;turns=0}
  $('#music').hidden=!scores[id]
+ syncLayoutClasses()
  if(!scores[id])return
  barSize=meters[id]
  barCount=1+Math.floor(parts.get(id).at(-1)[0].t/barSize)
@@ -43,12 +49,13 @@ function loopRestart(t){
 }
 function pagesize(){return Math.min(4,Math.max(1,Math.floor($('#music').clientWidth/325)))}
 function wireSheet(){
- on('sheetToggle',()=>{$('#staves').hidden=!$('#staves').hidden;$('#sheetToggle').textContent=$('#staves').hidden?tr('sheetClosed'):tr('sheetOpen');page=-1;update()})
+ on('sheetToggle',()=>{$('#staves').hidden=!$('#staves').hidden;syncLayoutClasses();$('#sheetToggle').textContent=$('#staves').hidden?tr('sheetClosed'):tr('sheetOpen');page=-1;update()})
  on('previousPage',()=>drawPage(Math.max(1,page-pagesize())))
  on('nextPage',()=>drawPage(Math.min(barCount,page+pagesize())))
  on('repeat',()=>setLoop(+$('#barA').value,+$('#barB').value))
  on('whole',()=>{loop=null;turns=0;reset(undefined,demo)})
- window.addEventListener('resize',()=>{page=-1;if(!reading)update()})
+ let resizeTimer=0
+ window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{page=-1;if(!reading)update()},120)})
 }
 function drawPage(first){
  page=first;marks=[];shownTick=-1
