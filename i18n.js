@@ -200,6 +200,16 @@ const I18N = {
     midiHttpsHtml: '<h2>Ligação segura necessária</h2><p>Para usar MIDI na NAS abre o endereço HTTPS com certificado válido. Liga o piano ao computador onde tens o navegador aberto.</p>',
     midiUnavailableHtml: '<h2>MIDI indisponível</h2><p>Abre no Chrome ou Edge e permite o acesso a dispositivos MIDI nas definições do site. Podes continuar com as letras do teclado.</p>',
     adviceHowTo: 'COMO PRATICAR',
+    adviceDynamics: 'DINÂMICA & TOQUE',
+    adviceArticulation: 'ARTICULAÇÃO',
+    advicePedalMode: 'ESTRATÉGIA DE PEDAL',
+    adviceBalance: 'EQUILÍBRIO ENTRE MÃOS',
+    adviceSteps: 'ROTEIRO DE ESTUDO',
+    adviceWatchYt: 'Ver exemplo tocado no YouTube',
+    touchBadgeTitle: 'Dinâmica e toque sugeridos · clica para ver dicas completas e exemplo no YouTube',
+    pedalMode_dry: 'Sem pedal (seco)',
+    pedalMode_syncopated: 'Pedal sincopado (legato)',
+    pedalMode_selective: 'Pedal seletivo (por passagem)',
     advicePedalBass: 'PEDAL COM O BAIXO',
     advicePedalStudy: 'PEDAL · SUGESTÃO DE ESTUDO',
     adviceLegend: '↓ Pressiona após o ataque. ↕ Levanta e volta a pressionar. ↑ Deixa solto. O estado recebido do NP-12 aparece no topo. A indicação acompanha a próxima nota no modo de prática.',
@@ -413,6 +423,16 @@ const I18N = {
     midiHttpsHtml: '<h2>Secure Connection Required</h2><p>To use Web MIDI from your NAS, open the app over HTTPS with a valid certificate and connect your piano to the computer running the browser.</p>',
     midiUnavailableHtml: '<h2>Web MIDI Unavailable</h2><p>Open Preludio in Chrome or Edge and allow MIDI device access in site settings. You can still practice with your computer keyboard.</p>',
     adviceHowTo: 'HOW TO PRACTICE',
+    adviceDynamics: 'DYNAMICS & TOUCH',
+    adviceArticulation: 'ARTICULATION',
+    advicePedalMode: 'PEDAL STRATEGY',
+    adviceBalance: 'HAND BALANCE',
+    adviceSteps: 'PRACTICE GUIDE',
+    adviceWatchYt: 'Watch performance example on YouTube',
+    touchBadgeTitle: 'Suggested dynamics & touch · click for full piece guide and YouTube performance',
+    pedalMode_dry: 'Dry (no sustain pedal)',
+    pedalMode_syncopated: 'Syncopated legato pedal',
+    pedalMode_selective: 'Selective harmonic pedal',
     advicePedalBass: 'PEDAL WITH THE BASS',
     advicePedalStudy: 'PEDAL · STUDY SUGGESTION',
     adviceLegend: '↓ Press after attack. ↕ Lift and re-press. ↑ Keep released. Live NP-12 pedal status appears in the top bar. The full-width cue bar tracks the upcoming note while practicing.',
@@ -445,7 +465,17 @@ const EN_LESSONS = {
   12: { name: 'Consolation · Op. 100 No. 13', genre: 'Burgmüller', teacher: 'Mutopia · Litolff · 19th c.', tip: 'Keep the eighth notes even when shifting hand position.' },
   13: { name: 'Aria · Anna Magdalena Notebook', genre: 'Circle of Bach', tip: 'Listen to the two quick notes before playing.' },
   14: { name: 'Big Bad Goblin Blues', genre: 'Blues', tip: 'Count the space between entries without rushing.' },
-  15: { name: 'The Entertainer', genre: 'Scott Joplin', teacher: 'Mutopia · 1902 original edition', tip: 'Practice syncopations slowly and hold long notes for their full value.' }
+  15: { name: 'The Entertainer', genre: 'Scott Joplin', teacher: 'Mutopia · 1902 original edition', tip: 'Practice syncopations slowly and hold long notes for their full value.' },
+  16: { name: 'Sonatina in C', genre: 'Latour', teacher: 'G Major Music · Public Domain', tip: 'Keep a bright, even classical touch across scale runs.' },
+  17: { name: 'Minuet in F', genre: 'Leopold Mozart', teacher: 'G Major Music · Public Domain', tip: 'Give gentle weight to beat one of each triple-meter measure.' },
+  18: { name: '12-Bar Blues in C', genre: 'Jazz & Blues', key: 'I7–IV7–V7 shuffle form', teacher: 'Preludio · Original MIT Study', tip: 'Keep the left-hand ostinato crisp and dry while phrasing blues licks on top.' },
+  19: { name: 'Prelude in C Major · BWV 846', genre: 'J. S. Bach', teacher: 'Mutopia · WTC I, BWV 846', tip: 'Keep broken-chord arpeggios completely even and let each measure bloom with pedal.' },
+  20: { name: "L'Arabesque · Op. 100 No. 2", genre: 'Burgmüller', teacher: 'Mutopia · Op. 100 No. 2', tip: 'Contrast feather-light staccato chords with lively right-hand scale bursts.' },
+  21: { name: 'Autumn Cadence · ii–V–I Ballad', genre: 'Jazz & Blues', key: 'Dm7–G7–Cmaj7 progression', teacher: 'Preludio · Original MIT Study', tip: 'Play warm left-hand shell voicings softly so the melody floats above.' },
+  22: { name: 'Sonatina in C · Op. 36 No. 1', genre: 'Clementi', teacher: 'G Major Music · Public Domain', tip: 'Articulate every scale with classical clarity and bold f/p dynamic contrast.' },
+  23: { name: 'Prelude in E Minor · Op. 28 No. 4', genre: 'Chopin', teacher: 'Mutopia · Op. 28 No. 4', tip: 'Sing the right-hand melody with arm weight while whispering left-hand chords.' },
+  24: { name: 'Walking Bass Blues in F', genre: 'Jazz & Blues', key: 'Walking bass · F7–B♭7–C7', teacher: 'Preludio · Original MIT Study', tip: 'Hold a steady quarter-note walking bass while comping crisp right-hand chords.' },
+  25: { name: 'Für Elise · WoO 59', genre: 'Beethoven', teacher: 'G Major Music · Public Domain', tip: 'Begin gently and smoothly; connect hand-to-hand arpeggios without rushing the pickup.' }
 }
 
 const EN_GUIDANCE = {
@@ -459,7 +489,17 @@ const EN_GUIDANCE = {
   12: ['Consolation · Etude No. 13', 'Listen to the moving line in the left hand and keep the eighth-note pattern light. Practice without pedal first.', 'Try refreshing the pedal on each sustained left-hand chord. Release when faster motion starts or harmonies blur.'],
   13: ['G Major Music Theory · Aria', 'Hear both voices independently. Keep three even beats as the melody moves into shorter note values.', 'Keep the pedal released so both voices stay crisp and independent.'],
   14: ['Gilbert DeBenedetti · Big Bad Goblin Blues', 'Feel two strong beats per measure. Keep the bass steady while the right hand enters between beats.', 'Leave the pedal up so rests and bass attacks stay punchy and clear.'],
-  15: ['Lisa Witt · The Entertainer', 'Practice just the jump between bass octave and chord. Once steady, add the right-hand syncopations. The tutorial uses a simplified version.', 'On octave-to-chord leaps, try a brief pedal press on the octave and release on the chord. Keep the rest of the passage dry.']
+  15: ['Lisa Witt · The Entertainer', 'Practice just the jump between bass octave and chord. Once steady, add the right-hand syncopations. The tutorial uses a simplified version.', 'On octave-to-chord leaps, try a brief pedal press on the octave and release on the chord. Keep the rest of the passage dry.'],
+  16: ['G Major Music · Sonatina in C (Latour)', 'Articulate right-hand scales with relaxed, curved fingers while keeping the bass light on strong beats.', 'Play dry (no pedal) to preserve classical transparency and clean finger articulation.'],
+  17: ['G Major Music · Minuet in F (L. Mozart)', 'Feel the 3/4 dance pulse with gentle weight on beat 1 and natural phrasing every four measures.', 'Keep the pedal up: Baroque/Galant counterpoint blurs immediately with sustain pedal.'],
+  18: ['Pianote · 12-Bar Blues', 'Hold the steady 12-bar left-hand ostinato (I7–IV7–V7) while answering with short C-blues scale motifs in the right hand.', 'Play completely dry (no pedal): sustain muddies the percussive blues groove and clashes E♭ against E♮.'],
+  19: ['Mutopia · Bach BWV 846', 'Let each measure flow as a single broken chord without letting the thumb accent repeated inner notes.', 'Use syncopated harmonic pedal per measure: lift cleanly on each new beat-1 bass note and re-depress right after.'],
+  20: ['Mutopia · Burgmüller Op. 100 No. 2', 'Contrast feather-light staccato left-hand chords with sparkling right-hand runs; build speed gradually without wrist tension.', 'Play dry (no pedal) so the staccato accompaniment and quick runs stay crisp.'],
+  21: ['Amy Pellegrini · 2-5-1 Jazz Ballad', 'Lean into warm left-hand shell voicings (root + 7th) while singing colorful 9ths and 6ths in the melody.', 'Use gentle syncopated legato pedal on each harmony change — a direct contrast to dry blues comping.'],
+  22: ['G Major Music · Clementi Op. 36 No. 1', 'Aim for evenness across ascending and descending scales and commit clearly to forte vs. piano passages.', 'Play dry (no pedal) to maintain bright classical articulation.'],
+  23: ['Mutopia · Chopin Op. 28 No. 4', 'Shape the long right-hand melody with relaxed arm weight while keeping repeated chromatic left-hand chords whisper-quiet.', 'Syncopated Romantic pedal is essential: clear and re-press on each chord shift to link the melody without harmonic mud.'],
+  24: ['Piano & Voice · Walking Bass Blues', 'Keep the left-hand walking bass moving smoothly like an upright bass while placing crisp right-hand shell voicings off the beat.', 'Play completely dry (no pedal) so every walking bass note stays punchy and articulated.'],
+  25: ['G Major Music · Für Elise (Beethoven)', 'Begin tenderly without rushing the opening motif; blend left-hand arpeggios smoothly into the right-hand melody.', 'Selective harmonic pedal: depress on each broken-chord bass (Am, E7, C, G) and lift cleanly before the chromatic E–D♯–E pickup.']
 }
 
 let currentLang = 'pt-PT'

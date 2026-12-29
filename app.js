@@ -192,7 +192,7 @@ on('midi',async()=>{
   access.onstatechange=connect;connect()
  }catch{show(tr('midiUnavailableHtml'))}
 })
-wireTempo();wireParts();wireSheet();on('advice',lessonAdvice);on('pedalGoal',lessonAdvice)
+wireTempo();wireParts();wireSheet();on('advice',lessonAdvice);on('pedalGoal',lessonAdvice);on('touchBadge',lessonAdvice)
 const themeBtn=$('#themeToggle')
 function applyTheme(next){
  document.documentElement.dataset.theme=next

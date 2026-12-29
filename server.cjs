@@ -9,7 +9,7 @@ const files=['i18n.js','tempo.js','pedal-score.js','adaptive.js','advice.js','no
 const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
 function valid(r){
  return r&&(r.part===undefined||['direita','esquerda','juntas'].includes(r.part))&&typeof r.id==='string'&&/^[a-z0-9-]{8,80}$/i.test(r.id)&&integer(r.date,Date.now()+86400000)&&
- (r.index===-1||integer(r.index,15))&&integer(r.errors,100000)&&integer(r.tempo,250)&&typeof r.timed==='boolean'&&
+ (r.index===-1||integer(r.index,63))&&integer(r.errors,100000)&&integer(r.tempo,250)&&typeof r.timed==='boolean'&&
  (r.deviation===null||Number.isFinite(r.deviation)&&r.deviation>=0)&&
  (r.practice===undefined||r.practice===true)&&(r.goal===undefined||integer(r.goal,250))&&
  (r.pedalStats===undefined||Array.isArray(r.pedalStats)&&r.pedalStats.length<=256&&r.pedalStats.every(s=>Array.isArray(s)&&s.length===9&&s.every(n=>integer(n,100000))))&&

@@ -7,7 +7,8 @@
 - **Concert Hall Dark Studio + Ivory Conservatory Light Mode:** Designed with a high-contrast semantic token system (`design-system/preludio/MASTER.md`), WCAG AA readability, keyboard `:focus-visible` navigation, and `prefers-reduced-motion` support.
 - **Built-in Internationalization (`pt-PT` & `en-US`):** Switch instantaneously between Portuguese and English from the top bar (`PT / EN`), persisted in `localStorage`.
 - **Web MIDI & Acoustic Piano Audio:** Plug in a USB MIDI keyboard (such as the Yamaha NP-12, 61 keys, Middle C = MIDI 60) in Chrome or Edge, or practice with your mouse and computer keyboard (`A S D F G H J K L`). Includes 21 embedded Salamander Grand Piano samples with velocity-sensitive filtering — no external CDN required for audio or notation.
-- **Grand Staff & Measure Looping:** Double-staff VexFlow notation for all 11 repertoire pieces. Click a measure to loop it, `Shift + click` another measure to extend the range, or type measure numbers directly.
+- **Grand Staff & Measure Looping:** Double-staff VexFlow notation for all 21 Classical, Romantic, Baroque, and Jazz/Blues repertoire pieces. Click a measure to loop it, `Shift + click` another measure to extend the range, or type measure numbers directly.
+- **Rich Musical Interpretation & Verified YouTube Examples:** Live dynamics & touch badge (`pp–p`, `p–mp`, `mf–f`, `p–f`) plus an in-depth Piece Tips guide covering articulation, hand balance, step-by-step practice advice, pedaling strategy, and a verified YouTube performance link for every piece.
 - **Full-Width Pedal Cue Bar & CC64 Scoring:** Dedicated full-width pedal bar placed directly between the sheet music and falling notes (`up`, `down`, `hold`, `change`, plus live mismatch feedback). Evaluates real MIDI `CC64` pedal presses and releases with tempo-adaptive timing windows (50–120 ms).
 - **Full-Duration Note Visualization:** Long notes stay visibly draining on the waterfall canvas and illuminated on the keyboard for their full musical duration across Guided, Rhythm, and Listen modes.
 - **Adaptive 30-Minute Practice Sessions:** Balances sight-reading, technique, repertoire, blues, and up to two 3-minute automatic reinforcement drill blocks targeting your hardest measures.
@@ -53,10 +54,11 @@ Each session reserves 7 minutes for sight-reading and 5 minutes for each of the 
 
 ### Sustain Pedal (`CC64`) Evaluation
 Press and release your sustain pedal once before starting a piece to activate scoring. Transitions are evaluated as an on/off switch at threshold `64` (half-pedaling and acoustic sympathetic resonance are not modeled):
-- **Gymnopédie No. 1:** Syncopated pedal changes on each bass note.
-- **Consolation:** Pedal changes on sustained left-hand chords.
-- **The Entertainer:** Optional short pedal on bass octave-to-chord leaps.
-- **Other pieces:** Recommended dry (pedal released) to focus on finger articulation and legato.
+- **Bach Prelude in C (BWV 846), Satie Gymnopédie No. 1, Autumn Cadence (ii–V–I Jazz Ballad), & Chopin Prelude Op. 28 No. 4:** Syncopated legato pedal refreshed on every harmonic change.
+- **Beethoven Für Elise (WoO 59), Burgmüller Consolation, & Joplin The Entertainer:** Selective harmonic pedal on arpeggiated bass / chordal leaps, lifted cleanly on chromatic pickups and rapid motion.
+- **Baroque/Classical & Groove Blues/Swing (Minuets, Sonatinas, Burgmüller Arabesque, 12-Bar Blues in C, Walking Bass Blues in F):** Recommended dry (pedal released) to develop finger clarity, crisp articulation, and punchy blues/swing groove.
+
+For the full adult pedagogy research, Synthesia MIDI audit, and piece-by-piece curriculum matrix, see [`docs/adult-piano-pedagogy-and-repertoire.md`](docs/adult-piano-pedagogy-and-repertoire.md).
 
 ### Internationalization (`i18n`)
 Translations live in `i18n.js` with full dictionaries for `pt-PT` and `en-US`, including UI controls, telemetry, dialogs, piece descriptions, sight-reading hints, pedal feedback, and note naming (`Dó/Ré/Mi` vs `C/D/E`). Adding a new locale only requires extending `I18N` and `SUPPORTED_LANGS` in `i18n.js`.

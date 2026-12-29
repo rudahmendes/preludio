@@ -48,7 +48,8 @@ async function start(){
  if(i!==lesson.notes.length||errors)throw Error('notas')
  }
  })
- await p.waitForFunction(()=>!busy&&journal.length===39&&!journal.some(r=>r.pending),null,{timeout:20000})
+ const totalAllRounds=await p.evaluate(()=>1+lessons.reduce((s,_,j)=>s+(scores[j]?3:1),0))
+ await p.waitForFunction(n=>!busy&&journal.length===n&&!journal.some(r=>r.pending),totalAllRounds,{timeout:45000})
  await p.evaluate(()=>{
   if(plan()[2][0]!==6)throw Error('fase inicial')
   journal.unshift({index:6,part:'juntas',errors:0,timed:true,deviation:.1})
@@ -78,12 +79,12 @@ async function start(){
 })
 await p.click('[data-bar="2"]')
 await p.click('[data-bar="3"]',{modifiers:['Shift']})
-await p.evaluate(()=>{
+await p.evaluate((total)=>{
  if(loop.a!==2||loop.b!==3||barAt(0)!==2||barAt(lesson.rows.length-1)!==3)throw Error('intervalo')
  muted=true
  for(let r=0;r<2;r++)for(const row of lesson.rows)for(const e of row)hit(e.n)
- if(turns!==2||i!==0||journal.length!==41)throw Error('voltas')
-})
+ if(turns!==2||i!==0||journal.length!==total+2)throw Error('voltas')
+},totalAllRounds)
 await p.click('[data-part=esquerda]')
 await p.evaluate(()=>{if(loop.b!==3||barAt(0)!==2)throw Error('mão')})
 await p.click('#whole')
@@ -102,7 +103,11 @@ await p.click('[data-part=juntas]')
 await p.evaluate(()=>{if(loop||barAt(0)!==1||!document.querySelector('.sounding'))throw Error('pauta');muted=false})
 await p.evaluate(()=>{
  if(pedalCue(15,9)!=='down'||pedalCue(15,9.5)!=='up'||pedalCue(12,0)!=='change')throw Error('pedal por ataque')
- for(const id of course)if(!guidance[id]?.[1].startsWith('https://'))throw Error('dicas')
+ for(const id of course){
+  if(!guidance[id]?.[1].startsWith('https://'))throw Error('dicas')
+  if(!pieceProfiles[id]?.yt?.startsWith('https://www.youtube.com/watch?v='))throw Error('youtube '+id)
+ }
+ if(pedalCue(19,0)!=='change'||pedalCue(19,1)!=='hold'||pedalCue(18,0)!=='up'||pedalCue(21,0)!=='change'||pedalCue(24,0)!=='up'||pedalCue(25,2)!=='up'||pedalCue(25,6)!=='change')throw Error('new pedal cues')
  muted=true
  reset(11,false,'juntas')
  if(document.querySelector('#pedalGoal').dataset.state!=='change')throw Error('trocar')
@@ -179,7 +184,7 @@ await p.screenshot({path:'maos.png'});await p.evaluate(()=>reset(6));await p.cli
  const saved=await (await fetch(url+'/api/history')).json()
  assert(saved.some(r=>r.pedalStats?.some(s=>s[2])))
  console.log('pedal OK')
- console.log(result);assert.equal(result[0],45);assert(result[2].some(b=>b[3]?.bar===2));assert(result[1].length)
+ console.log(result);assert.equal(result[0],totalAllRounds+6);assert(result[2].some(b=>b[3]?.bar===2));assert(result[1].length)
  }finally{server?.kill();await browser?.close()}
 })()
 
