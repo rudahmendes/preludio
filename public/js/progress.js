@@ -33,7 +33,7 @@ async function sync(){
  }catch{statusKey='statusOffline'}
  finally{busy=false;cache();if(journal.some(r=>r.pending)&&statusKey==='statusSynced')sync()}
 }
-const ready=sync()
+const ready=Promise.all([songsReady,sync()])
 setInterval(sync,30000)
 function stats(rounds){
  const table={}
@@ -90,7 +90,7 @@ function beginBlock(id){
 on('history',()=>{
  const blocks=since!==null||elapsed?daily:plan()
  const filters=tr('historyFilters')
- show('<h2>'+tr('historyTitle')+'</h2><p id="sync"></p><small>'+blocks.reduce((s,b)=>s+b[2],0)+' MIN · '+(since!==null||elapsed?tr('historySessionCurrent'):tr('historySessionNext'))+'</small><p>'+blocks.map(([id,label,min])=>label+' '+min+' min').join(' · ')+'</p><p id="focus"></p><small>'+tr('historyDrillsTitle')+'</small><div id="drills"></div><small>'+tr('historyMapTitle')+'</small><p><select id="scope">'+filters.map(f=>'<option>'+f+'</option>').join('')+'</select></p><div id="map"></div><p>'+tr('historyMapCaption')+'</p><small>'+tr('historyRecentTitle')+'</small><div id="rounds"></div><a href="menuet.musicxml" download>'+tr('historyDownloadXml')+'</a> <a href="menuet.mid" download>'+tr('historyDownloadMid')+'</a>')
+ show('<h2>'+tr('historyTitle')+'</h2><p id="sync"></p><small>'+blocks.reduce((s,b)=>s+b[2],0)+' MIN · '+(since!==null||elapsed?tr('historySessionCurrent'):tr('historySessionNext'))+'</small><p>'+blocks.map(([id,label,min])=>label+' '+min+' min').join(' · ')+'</p><p id="focus"></p><small>'+tr('historyDrillsTitle')+'</small><div id="drills"></div><small>'+tr('historyMapTitle')+'</small><p><select id="scope">'+filters.map(f=>'<option>'+f+'</option>').join('')+'</select></p><div id="map"></div><p>'+tr('historyMapCaption')+'</p><small>'+tr('historyRecentTitle')+'</small><div id="rounds"></div><a href="assets/menuet.musicxml" download>'+tr('historyDownloadXml')+'</a> <a href="assets/menuet.mid" download>'+tr('historyDownloadMid')+'</a>')
  $('#sync').textContent=tr('historyRounds',{status:statusLabel(),count:journal.length})+(localOnly?tr('historyNoStorage'):'')
  const techIdx=blocks[1]?.[0]??2
  const techLoc=localizedLesson(techIdx,lessons[techIdx])
@@ -111,7 +111,7 @@ on('history',()=>{
   $('#rounds').replaceChildren()
   for(const r of rows.slice(0,30)){
    const line=document.createElement('p')
-   const rName=r.index===-1?tr('blockReading'):localizedLesson(r.index,lessons[r.index]).name+' '+(r.part?localizedPart(r.part):(scores[r.index]?tr('historyOldExcerpt'):localizedPart(lessons[r.index].hand)))+' · '+r.tempo+' BPM'
+   const rName=r.index===-1?tr('blockReading'):lessons[r.index]?(localizedLesson(r.index,lessons[r.index]).name+' '+(r.part?localizedPart(r.part):(scores[r.index]?tr('historyOldExcerpt'):localizedPart(lessons[r.index].hand)))+' · '+r.tempo+' BPM'):('#'+r.index+' · '+r.tempo+' BPM')
    line.textContent=(r.practice?tr('historyExcerpt'):'')+new Date(r.date).toLocaleString(currentLang)+' · '+rName+' · '+tr('historyErrors',{errors:r.errors})+(r.timed?tr('historyDeviation',{dev:Math.round(r.deviation*100)}):'')
    line.textContent+=pedalSummary(r)
    $('#rounds').append(line)

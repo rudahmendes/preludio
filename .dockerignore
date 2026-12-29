@@ -4,3 +4,9 @@ data
 *.png
 .git
 fontes
+piano-samples
+tests
+scripts
+docs
+design-system
+node_modules

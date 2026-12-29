@@ -18,13 +18,13 @@
 ## Quick Start
 
 ### 1. Browser Only (Local Mode)
-Open `index.html` directly in Chrome or Edge. Connect your MIDI piano and click **Connect MIDI**. Practice history is stored locally in your browser (`localStorage`).
+Open `public/index.html` directly in Chrome or Edge. Connect your MIDI piano and click **Connect MIDI**. Practice history is stored locally in your browser (`localStorage`).
 
 ### 2. Local Server (Node.js 24+)
 ```bash
-node server.cjs
+node server/server.cjs
 ```
-Open `http://localhost:8080`. Completed rounds are stored in SQLite (`data/preludio.sqlite`) using Node's built-in `node:sqlite`.
+Open `http://localhost:8080`. Completed rounds and custom personal songs are stored in SQLite (`data/preludio.sqlite`) using Node's built-in `node:sqlite`.
 
 ### 3. Self-Hosted NAS with Docker Compose
 ```bash
@@ -88,12 +88,35 @@ Translations live in `i18n.js` with full dictionaries for `pt-PT` and `en-US`, i
 
 ---
 
+## Project Structure
+
+```text
+├── server/server.cjs            # Static server + SQLite (/api/history & /api/songs)
+├── public/
+│   ├── index.html               # App entry point (works via server or file://)
+│   ├── css/style.css            # Concert Hall Dark Studio + Ivory Conservatory theme
+│   ├── js/                      # Modular app engine, i18n, VexFlow, pedal, custom-songs
+│   ├── data/                    # Bundled public-domain scores & Salamander audio samples
+│   ├── vendor/vexflow.js        # VexFlow 4.2.5 (MIT)
+│   └── assets/                  # Downloadable MIDI / MusicXML assets
+├── scripts/                     # MIDI helpers & Custom Songs API uploader example
+├── tests/test.cjs               # Playwright end-to-end test suite
+├── docs/                        # Pedagogy research & Custom Songs REST API docs
+└── design-system/preludio/      # UI/UX Pro Max design tokens & spec
+```
+
+## Custom Songs REST API (Personal Library)
+
+Want to practice copyrighted sheet music or personal MIDI files you own a license for on your private NAS without committing them to GitHub? Use Preludio's built-in **`/api/songs`** REST API (`GET`, `POST` upsert by `slug`, `DELETE`) backed by SQLite. It supports raw base64 MIDI upload (auto-normalized to 61-key playable two-hand scores), target difficulty levels (`1–5`), bilingual `pt-PT` / `en-US` practice tips, dynamics/touch metadata, custom sustain-pedal rules, and YouTube links. See [`docs/songs-api.md`](docs/songs-api.md) and [`scripts/upload-song.example.cjs`](scripts/upload-song.example.cjs).
+
+---
+
 ## Testing
 
 End-to-end verification runs against a temporary SQLite database with Playwright:
 
 ```bash
-node test.cjs
+node tests/test.cjs
 ```
 
 ## License

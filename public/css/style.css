@@ -1305,6 +1305,25 @@ dialog select {
 }
 
 /* Rich Piece Interpretation Modal (Dynamics, Practice Guide, YouTube Card) */
+.level-count {
+  font: 500 12px/1 var(--font-sans);
+  color: var(--text-muted);
+}
+
+.custom-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 10px/1.2 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--accent-left-soft);
+  color: var(--accent-left);
+  border: 1px solid color-mix(in srgb, var(--accent-left) 35%, transparent);
+  vertical-align: middle;
+}
+
 .advice-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1392,7 +1411,26 @@ dialog select {
 }
 
 @media (max-width: 640px) {
-  .advice-grid {
+  .level-count {
+  font: 500 12px/1 var(--font-sans);
+  color: var(--text-muted);
+}
+
+.custom-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 10px/1.2 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--accent-left-soft);
+  color: var(--accent-left);
+  border: 1px solid color-mix(in srgb, var(--accent-left) 35%, transparent);
+  vertical-align: middle;
+}
+
+.advice-grid {
     grid-template-columns: 1fr;
   }
 }

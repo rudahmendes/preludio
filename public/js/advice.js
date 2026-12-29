@@ -154,7 +154,24 @@ const pieceProfiles={
 }
 
 let physical=null,expectedPedal=false
+const customPedalRules={}
 function pedalCue(id,t){
+ if(customPedalRules[id]){
+  const rule=customPedalRules[id],bar=meters[id]||4
+  if(rule==='dry')return 'up'
+  if(rule==='per-bar')return t%bar===0?'change':'hold'
+  if(rule==='per-half-bar'){
+   if(t%bar===0)return 'change'
+   if(t%(bar/2)===0&&scores[id]?.[1]?.some(e=>e[0]===t))return 'change'
+   return 'hold'
+  }
+  if(rule==='bass-arpeggio'){
+   const barStart=Math.floor(t/bar)*bar
+   const hasBass=scores[id]?.[1]?.some(e=>e[0]===barStart)
+   if(hasBass&&t-barStart<bar-1)return t===barStart?'change':'hold'
+   return 'up'
+  }
+ }
  if(id===11)return t%3===0?'change':'hold'
  if(id===19||id===21)return t%4===0?'change':'hold'
  if(id===23){
@@ -228,10 +245,10 @@ function lessonAdvice(){
   '</div>'+
   '<small>'+tr('adviceBalance')+'</small><p>'+pLang.bal+'</p>'+
   '<small>'+tr('adviceSteps')+'</small><ul class="advice-list">'+pLang.steps.map(s=>'<li>'+s+'</li>').join('')+'</ul>'+
-  '<a class="yt-card" target="_blank" rel="noopener" href="'+prof.yt+'">'+
+  (prof.yt?'<a class="yt-card" target="_blank" rel="noopener" href="'+prof.yt+'">'+
    '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>'+
    '<div><strong>'+tr('adviceWatchYt')+'</strong><span>'+prof.ytBy+' · '+loc.name+' ↗</span></div>'+
-  '</a>'
+  '</a>':'')
  ):''
  show(
   '<h2>'+loc.name+'</h2>'+

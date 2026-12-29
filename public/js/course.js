@@ -25,16 +25,30 @@ piece(4,'Prelúdio em Mi Menor · Op. 28 n.º 4','Chopin','Largo · peça comple
 piece(4,'Walking Bass Blues em Fá','Jazz e blues','Baixo caminhante · F7–B♭7–C7',108,{notes:[65],durations:[1]},'1','Mantém o baixo caminhante estável em semínimas enquanto a direita compõe síncopes leves.','Prelúdio · estudo original MIT','https://github.com/rudahmendes/preludio')
 piece(5,'Für Elise · WoO 59','Beethoven','Bagatela em Lá menor',116,{notes:[76],durations:[1]},'1','Começa suave e fluido; liga as passagens arpejadas entre mãos sem acelerar a anacruse.','G Major Music · domínio público','https://www.gmajormusictheory.org/Freebies/Classics/FurElise/FurElise.html')
 const course=[6,7,5,8,16,17,18,11,10,9,19,20,21,12,13,14,22,23,24,15,25]
+function levelsList(){
+ const set=new Set([1,2,3,4,5])
+ for(const id of course)if(lessons[id]?.level)set.add(lessons[id].level)
+ return [...set].sort((a,b)=>a-b)
+}
+function registerSongIntoCourse(id,level){
+ const idx=course.indexOf(id)
+ if(idx>=0)course.splice(idx,1)
+ let insertAt=course.length
+ for(let j=0;j<course.length;j++){
+  if((lessons[course[j]]?.level||1)>level){insertAt=j;break}
+ }
+ course.splice(insertAt,0,id)
+}
 const passed=id=>scores[id]?solved(id,'juntas'):journal.some(r=>r.index===id&&r.timed&&!r.errors&&r.deviation<=.15)
 let floorLevel=1
 try{floorLevel=Math.min(5,Math.max(1,Number(localStorage.getItem('minimumLevel'))||1))}catch{}
 function repertoire(){
- const pool=course.filter(id=>lessons[id].level>=floorLevel)
+ const pool=course.filter(id=>lessons[id]&&lessons[id].level>=floorLevel)
  return pool.find(id=>!passed(id))??pool.sort((a,b)=>difficulty(b)-difficulty(a))[0]
 }
 function after(id){
  const pos=course.indexOf(id)
- return pos<0?(id===4?repertoire():id+1):course[pos+1]??repertoire()
+ return pos<0?(id===4?repertoire():(lessons[id+1]?id+1:repertoire())):course[pos+1]??repertoire()
 }
 
 

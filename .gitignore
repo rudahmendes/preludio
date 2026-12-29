@@ -4,11 +4,12 @@ data/
 *.zip
 *.png
 
-# Local reference PDFs & raw audio samples (already bundled in samples.js)
+# Local reference PDFs & raw audio samples (already bundled in public/data/samples.js)
 fontes/
 piano-samples/
 
-# Local-only MIDI conversion & one-off migration helpers
+# Local-only personal scripts (copyrighted MIDI uploaders & legacy converters)
+scripts/*.local.cjs
 full.cjs
 select.cjs
 transform.cjs
