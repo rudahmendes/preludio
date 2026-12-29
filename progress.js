@@ -1,5 +1,6 @@
 const onlineMode=location.protocol.startsWith('http')
-let statusText=onlineMode?'A ligar à NAS':'Apenas neste navegador',busy=false
+let statusKey=onlineMode?'statusConnecting':'statusLocalOnly',busy=false
+const statusLabel=()=>tr(statusKey)
 for(const r of journal)if(!r.id){
  r.id='old-'+r.date+'-'+r.index
  r.events=[]
@@ -28,9 +29,9 @@ async function sync(){
   if(!response.ok)throw Error()
   const remote=await response.json()
   journal=[...new Map([...journal,...remote].map(r=>[r.id,r])).values()].sort((a,b)=>b.date-a.date)
-  statusText='NAS sincronizada'
- }catch{statusText='NAS indisponível · nova tentativa automática'}
- finally{busy=false;cache();if(journal.some(r=>r.pending)&&statusText==='NAS sincronizada')sync()}
+  statusKey='statusSynced'
+ }catch{statusKey='statusOffline'}
+ finally{busy=false;cache();if(journal.some(r=>r.pending)&&statusKey==='statusSynced')sync()}
 }
 const ready=sync()
 setInterval(sync,30000)
@@ -63,7 +64,7 @@ function difficulty(index){
 function plan(){
  const technique=[2,3,0,1].sort((a,b)=>difficulty(b)-difficulty(a))[0]
  const id=repertoire()
- const blocks=[[-1,'Leitura',7],[technique,'Técnica',5],[id,lessons[id].name,5],[passed(4)&&id!==14?14:4,'Blues',5]]
+ const blocks=[[-1,tr('blockReading'),7],[technique,tr('blockTechnique'),5],[id,localizedLesson(id,lessons[id]).name,5],[passed(4)&&id!==14?14:4,tr('blockBlues'),5]]
  const scores=blocks.map(([id])=>difficulty(id)+.05)
  const drills=priorities().slice(0,2)
  for(let j=0;j<8-drills.length*3;j++){
@@ -88,9 +89,12 @@ function beginBlock(id){
 }
 on('history',()=>{
  const blocks=since!==null||elapsed?daily:plan()
- show('<h2>Evolução</h2><p id="sync"></p><small>'+blocks.reduce((s,b)=>s+b[2],0)+' MIN · '+(since!==null||elapsed?'SESSÃO ATUAL':'PRÓXIMA SESSÃO')+'</small><p>'+blocks.map(([id,label,min])=>label+' '+min+' min').join(' · ')+'</p><p id="focus"></p><small>COMPASSOS A REFORÇAR</small><div id="drills"></div><small>MAPA DE ERROS</small><p><select id="scope"><option>Todos os estudos</option><option>Leitura</option><option>Técnica</option><option>Repertório</option><option>Blues</option></select></p><div id="map"></div><p>Erros / tentativas por nota pedida nas últimas 30 rondas do filtro. A segunda linha indica erros de oitava e pistas.</p><small>HISTÓRICO RECENTE</small><div id="rounds"></div><a href="menuet.musicxml" download>MusicXML · Minueto (1–4)</a> <a href="menuet.mid" download>MIDI completo</a>')
- $('#sync').textContent=statusText+' · '+journal.length+' rondas'+(localOnly?' · armazenamento local indisponível':'')
- $('#focus').textContent='Técnica · '+lessons[blocks[1]?.[0]??2].name+' / '+lessons[blocks[1]?.[0]??2].hand+'. '+(weakNotes().length?'Reforço na pauta · '+weakNotes().map(noteName).join(', '):'Começa pelos três Dós.')
+ const filters=tr('historyFilters')
+ show('<h2>'+tr('historyTitle')+'</h2><p id="sync"></p><small>'+blocks.reduce((s,b)=>s+b[2],0)+' MIN · '+(since!==null||elapsed?tr('historySessionCurrent'):tr('historySessionNext'))+'</small><p>'+blocks.map(([id,label,min])=>label+' '+min+' min').join(' · ')+'</p><p id="focus"></p><small>'+tr('historyDrillsTitle')+'</small><div id="drills"></div><small>'+tr('historyMapTitle')+'</small><p><select id="scope">'+filters.map(f=>'<option>'+f+'</option>').join('')+'</select></p><div id="map"></div><p>'+tr('historyMapCaption')+'</p><small>'+tr('historyRecentTitle')+'</small><div id="rounds"></div><a href="menuet.musicxml" download>'+tr('historyDownloadXml')+'</a> <a href="menuet.mid" download>'+tr('historyDownloadMid')+'</a>')
+ $('#sync').textContent=tr('historyRounds',{status:statusLabel(),count:journal.length})+(localOnly?tr('historyNoStorage'):'')
+ const techIdx=blocks[1]?.[0]??2
+ const techLoc=localizedLesson(techIdx,lessons[techIdx])
+ $('#focus').textContent=tr('historyFocusTech',{name:techLoc.name,hand:localizedPart(lessons[techIdx].hand)})+(weakNotes().length?tr('historyFocusWeak',{notes:weakNotes().map(noteName).join(', ')}):tr('historyFocusStart'))
  showDrills()
  function render(){
   const filter=$('#scope').selectedIndex
@@ -100,14 +104,15 @@ on('history',()=>{
   for(const [n,c] of Object.entries(table)){
    const item=document.createElement('div')
    item.style.background='hsl('+(c.wrong?Math.max(0,55-150*c.wrong/c.total):160)+' 42% 23%)'
-   item.textContent=noteName(+n)+' · '+c.wrong+'/'+c.total+'\n'+c.oct+' oit. · '+c.hints+' pistas'
+   item.textContent=noteName(+n)+' · '+c.wrong+'/'+c.total+'\n'+tr('historyMapLine2',{oct:c.oct,hints:c.hints})
    $('#map').append(item)
   }
-  if(!Object.keys(table).length)$('#map').textContent='Conclui uma ronda para ver os dados por nota.'
+  if(!Object.keys(table).length)$('#map').textContent=tr('historyMapEmpty')
   $('#rounds').replaceChildren()
   for(const r of rows.slice(0,30)){
    const line=document.createElement('p')
-   line.textContent=(r.practice?'Trecho · ':'')+new Date(r.date).toLocaleString('pt-PT')+' · '+(r.index===-1?'Leitura':lessons[r.index].name+' '+(r.part||(scores[r.index]?'excerto antigo':lessons[r.index].hand))+' · '+r.tempo+' BPM')+' · '+r.errors+' erros'+(r.timed?' · desvio '+Math.round(r.deviation*100)+'%':'')
+   const rName=r.index===-1?tr('blockReading'):localizedLesson(r.index,lessons[r.index]).name+' '+(r.part?localizedPart(r.part):(scores[r.index]?tr('historyOldExcerpt'):localizedPart(lessons[r.index].hand)))+' · '+r.tempo+' BPM'
+   line.textContent=(r.practice?tr('historyExcerpt'):'')+new Date(r.date).toLocaleString(currentLang)+' · '+rName+' · '+tr('historyErrors',{errors:r.errors})+(r.timed?tr('historyDeviation',{dev:Math.round(r.deviation*100)}):'')
    line.textContent+=pedalSummary(r)
    $('#rounds').append(line)
   }

@@ -5,7 +5,7 @@ fs.mkdirSync(dir,{recursive:true})
 const db=new DatabaseSync(path.join(dir,'preludio.sqlite'))
 db.exec('CREATE TABLE IF NOT EXISTS rounds(id TEXT PRIMARY KEY,stamp INTEGER,body TEXT);CREATE INDEX IF NOT EXISTS recent ON rounds(stamp DESC)')
 const insert=db.prepare('INSERT OR IGNORE INTO rounds VALUES(?,?,?)')
-const files=['tempo.js','pedal-score.js','adaptive.js','advice.js','notation.js','samples.js','vexflow.js','hands.js','scores.js','course.js','extracts.js','index.html','style.css','engine.js','menuet.js','practice.js','app.js','reading.js','progress.js','menuet.mid','menuet.musicxml']
+const files=['i18n.js','tempo.js','pedal-score.js','adaptive.js','advice.js','notation.js','samples.js','vexflow.js','hands.js','scores.js','course.js','extracts.js','index.html','style.css','engine.js','menuet.js','practice.js','app.js','reading.js','progress.js','menuet.mid','menuet.musicxml']
 const integer=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
 function valid(r){
  return r&&(r.part===undefined||['direita','esquerda','juntas'].includes(r.part))&&typeof r.id==='string'&&/^[a-z0-9-]{8,80}$/i.test(r.id)&&integer(r.date,Date.now()+86400000)&&

@@ -2,34 +2,34 @@ const landmarkSource='https://app.hoffmanacademy.com/lessons/piano/staff-guide-n
 const positions={48:117,53:99,60:75,67:51,72:33}
 const hints={48:'Dó3 · segundo espaço da clave de Fá, a contar de baixo.',53:'Fá3 · linha entre os dois pontos da clave de Fá.',60:'Dó4 · linha suplementar entre as pautas.',67:'Sol4 · segunda linha da clave de Sol, a contar de baixo.',72:'Dó5 · terceiro espaço da clave de Sol, a contar de baixo.'}
 let deck,wrongOctave,missed,attempted
-function pedal(value,t=now()){pedalSignal(value,t);sustain(value>=64);physical=value===null?null:value>=64
- $('#pedal').textContent='NP-12 · Pedal '+(value===null?'—':value>=64?'pressionado':'solto')
+function pedal(value,t0=now()){pedalSignal(value,t0);sustain(value>=64);physical=value===null?null:value>=64
+ $('#pedal').textContent=tr('pedalPrefix')+(value===null?'—':value>=64?tr('pedalDown'):tr('pedalUp'))
  comparePedal();paintPedal()
 }
 function drawScore(){
  const n=deck[i],y=positions[n]
- $('#score').innerHTML=n?`<svg viewBox="0 0 300 150" role="img" aria-label="Nota para identificar nas claves de Sol e Fá">
+ $('#score').innerHTML=n?`<svg viewBox="0 0 300 150" role="img" aria-label="${tr('readingSvgAria')}">
  <path stroke="#b9c9de" stroke-width="1" d="M20 15V135 ${[15,27,39,51,63,87,99,111,123,135].map(v=>'M20 '+v+'H280').join(' ')} ${n===60?'M151 75H183':''}"/>
  <g fill="#e2ecff">
  <path fill="none" stroke="#e2ecff" stroke-width="3" d="M53 59 C39 54 46 39 56 41 C73 43 68 67 51 64 C34 62 32 46 46 33 Q69 13 54 3 Q44 12 51 33 L60 72 Q61 85 48 78"/>
  <circle cx="48" cy="76" r="4"/>
  <path d="M36 100 C36 81 67 81 63 102 Q60 118 36 126 Q56 114 56 99 C56 84 39 86 39 99Z"/>
  <circle cx="41" cy="100" r="5"/><circle cx="70" cy="93" r="2"/><circle cx="70" cy="105" r="2"/></g>
- <ellipse cx="167" cy="${y}" rx="8" ry="5.6" transform="rotate(-18 167 ${y})" fill="var(--mint)"/></svg>`:'<h2>Leitura concluída</h2>'
+ <ellipse cx="167" cy="${y}" rx="8" ry="5.6" transform="rotate(-18 167 ${y})" fill="var(--mint)"/></svg>`:'<h2>'+tr('readingDone')+'</h2>'
  $('#count').textContent=i+' / '+deck.length
  $('#progress div').style.width=100*i/deck.length+'%'
  $('#accuracy').textContent=i+errors?Math.round(100*i/(i+errors))+'%':'—'
- $('#streak').textContent=run+' notas'
- $('#review span').textContent='Erros de oitava nesta ronda · '+wrongOctave
+ $('#streak').textContent=tr('notesCount',{count:run})
+ $('#review span').textContent=tr('readingOctaveErrors',{count:wrongOctave})
 }
 function startReading(){
  reset();reading=true;paintPedal();document.body.classList.add('reading')
  $('#score').hidden=false
- $('#reading').textContent='Voltar à técnica'
- $('#title').textContent='Leitura entre oitavas'
- $('#meta').textContent='LEITURA À PRIMEIRA VISTA'
- $('#info').textContent='Claves de Sol e Fá · Dó3 a Dó5'
- $('#source').href=landmarkSource;$('#source').textContent='Hoffman Academy · Aula 70 ↗'
+ $('#reading').textContent=tr('readingBack')
+ $('#title').textContent=tr('readingTitle')
+ $('#meta').textContent=tr('readingMeta')
+ $('#info').textContent=tr('readingInfo')
+ $('#source').href=landmarkSource;$('#source').textContent=tr('readingSource')
  for(const k of Object.values(keys)){k.classList.remove('target');k.dataset.finger=''}
  deck=[];wrongOctave=0;missed={};attempted=false
  for(const block of [[48,60,72],[48,53,60,67,72],weakNotes().slice(0,3)]){
@@ -39,9 +39,9 @@ function startReading(){
    deck.push(n);block.splice(block.indexOf(n),1)
   }
  }
- $('#feedback').textContent='Toca a nota escrita. Começa pelos três Dós. Depois juntam-se o Fá e o Sol.'
- $('#next').textContent='Mostrar pista'
- on('next',()=>{attempted=true;$('#feedback').textContent=hints[deck[i]];keys[deck[i]].classList.add('target')})
+ $('#feedback').textContent=tr('readingStartMsg')
+ $('#next').textContent=tr('readingShowHint')
+ on('next',()=>{attempted=true;$('#feedback').textContent=tr('hints')[deck[i]];keys[deck[i]].classList.add('target')})
  on('reset',startReading)
  drawScore()
 }
@@ -55,16 +55,17 @@ function answer(n){
   const difference=(target-n)/12
   if(Number.isInteger(difference)){
    wrongOctave++
-   message='Acertaste no nome. Toca '+Math.abs(difference)+(Math.abs(difference)===1?' oitava':' oitavas')+(difference>0?' acima.':' abaixo.')
-  }else message='Tocaste '+noteName(n)+'. '+hints[target]
+   const diff=Math.abs(difference)
+   message=tr('readingWrongOctave',{diff,unit:diff===1?tr('octaveSing'):tr('octavePlur'),dir:difference>0?tr('dirAbove'):tr('dirBelow')})
+  }else message=tr('readingWrongNote',{played:noteName(n),hint:tr('hints')[target]})
  }else{
   keys[n].classList.remove('target')
-  i++;run++;message='Certo · '+noteName(n)+'. '+(i===3?'Agora procura também Fá3 e Sol4.':'')
+  i++;run++;message=tr('readingRight',{note:noteName(n)})+(i===3?tr('readingRightJoin'):'')
   if(i===deck.length){
    saveRound({date:Date.now(),index:-1,tempo:0,errors,timed:false,deviation:null,events})
    const hardest=Object.keys(missed).sort((a,b)=>missed[b]-missed[a])[0]
-   message=hardest?'Revê esta referência — '+hints[hardest]:'Todas certas. Repete amanhã sem pistas.'
-   $('#next').textContent='Nova ronda';on('next',startReading)
+   message=hardest?tr('readingFinishHard',{hint:tr('hints')[hardest]}):tr('readingFinishAll')
+   $('#next').textContent=tr('readingNewRound');on('next',startReading)
   }
  }
  $('#feedback').textContent=message;drawScore()
@@ -79,13 +80,13 @@ function tick(){
  if(current!==stage){
   stage=current
   if(stage<daily.length){const [id,label,minutes,drill]=daily[stage];if(drill)startDrill(drill);else beginBlock(id)}
-  if(stage===daily.length){since=null;elapsed=0;stage=-1;$('#session').textContent='Concluído · '+total+' min';return}
+  if(stage===daily.length){since=null;elapsed=0;stage=-1;$('#session').textContent=tr('sessionDone',{total});return}
  }
- $('#session').textContent='Ⅱ '+(daily[stage][3]?'Loop · c. '+daily[stage][3].bar:daily[stage][0]>=5?'Repertório':daily[stage][1])+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
+ $('#session').textContent='Ⅱ '+(daily[stage][3]?tr('sessionLoop',{bar:daily[stage][3].bar}):daily[stage][0]>=5?tr('sessionRepertoire'):daily[stage][1])+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
 }
 on('session',async()=>{
  await ready;if(!elapsed&&since===null){checkpoint();daily=plan()}
- if(since!==null){elapsed+=Date.now()-since;since=null;$('#session').textContent='▶ Retomar sessão';return}
+ if(since!==null){elapsed+=Date.now()-since;since=null;$('#session').textContent=tr('sessionResume');return}
  since=Date.now();tick()
 })
 setInterval(tick,500)

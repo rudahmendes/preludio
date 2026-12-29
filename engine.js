@@ -65,7 +65,7 @@ async function sound(n,v=85,duration=1.6){
  setTimeout(()=>{if(voices.get(n)===voice)release(n)},duration*1000)
 }
 if(window.AudioContext)loadPiano()
-const noteName=n=>names[n%12]+(Math.floor(n/12)-1)
+const noteName=n=>tr('noteNames')[n%12]+(Math.floor(n/12)-1)
 lessons.push({...menuet,name:'Minueto em Sol',genre:'Barroco · BWV Anh. 114',key:'Compassos 1–4',tempo:52,hand:'direita',fingers:'5123451131234511',tip:'Conta três pulsações por compasso. As colcheias ocupam meia pulsação.',teacher:'Mutopia · Bach-Gesellschaft · dedilhação sugerida',source:'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75'})
 
 

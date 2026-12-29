@@ -38,9 +38,9 @@ function renderPedal(j){
  const el=$('#pedalGoal')
  const initial=j===0||pedalCue(pieceId,lesson.rows?.[j-1]?.[0].t??0)==='up'
  expectedPedal=state!=='up'
- el.textContent=!row?'↑ Soltar pedal':state==='up'?'↑ Pedal solto':state==='down'?'↓ Premir na oitava':state==='change'||initial?(initial?'↓ Premir após ataque':'↕ Trocar pedal'):'↓ Manter pedal'
+ el.textContent=!row?tr('pedalCueRelease'):state==='up'?tr('pedalCueUp'):state==='down'?tr('pedalCueDown'):state==='change'||initial?(initial?tr('pedalCuePressAfter'):tr('pedalCueChange')):tr('pedalCueHold')
  el.dataset.state=state
- el.title=guidance[pieceId]?.[3]||''
+ el.title=localizedGuidance(pieceId)?.[3]||tr('pedalCueTitle')
  comparePedal()
 }
 function comparePedal(){
@@ -50,8 +50,9 @@ function comparePedal(){
  if(goal)goal.dataset.mismatch=mismatch?'true':''
 }
 function lessonAdvice(){
- const [author,link,tip,pedalTip]=guidance[pieceId]
- show('<h2>'+lesson.name+'</h2><small>COMO PRATICAR</small><p>'+tip+'</p><small>'+(pieceId===11?'PEDAL COM O BAIXO':'PEDAL · SUGESTÃO DE ESTUDO')+'</small><p>'+pedalTip+'</p><p>↓ Pressiona após o ataque. ↕ Levanta e volta a pressionar. ↑ Deixa solto. O estado recebido do NP-12 aparece no topo. A indicação acompanha a próxima nota no modo de prática.</p><a target="_blank" rel="noopener" href="'+link+'">'+author+' ↗</a>'+(pieceId===15?'<a target="_blank" rel="noopener" href="https://cascademethod.com/wp-content/uploads/2020/03/Piano-Teacher-Care-Package-Update.pdf#page=49">Pedal no ragtime · guia pedagógico ↗</a>':'')+'<p>As indicações são adaptações pedagógicas para esta versão. Com MIDI CC64 ativo, o pedal é avaliado pela indicação de estudo. Pressiona e solta antes de começar. São precisos 80% no pedal para concluir em Ritmo. As trocas são avaliadas em dois movimentos. A tolerância varia de 50 a 120 ms com o andamento.</p>')
+ const [author,link,tip,pedalTip]=localizedGuidance(pieceId)
+ const loc=localizedLesson(pieceId,lesson)
+ show('<h2>'+loc.name+'</h2><small>'+tr('adviceHowTo')+'</small><p>'+tip+'</p><small>'+(pieceId===11?tr('advicePedalBass'):tr('advicePedalStudy'))+'</small><p>'+pedalTip+'</p><p>'+tr('adviceLegend')+'</p><a target="_blank" rel="noopener" href="'+link+'">'+author+' ↗</a>'+(pieceId===15?'<a target="_blank" rel="noopener" href="https://cascademethod.com/wp-content/uploads/2020/03/Piano-Teacher-Care-Package-Update.pdf#page=49">'+tr('adviceRagtimeLink')+'</a>':'')+'<p>'+tr('adviceFootnote')+'</p>')
 }
 
 

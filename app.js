@@ -44,22 +44,23 @@ function show(html){
 function reset(index=lessons.indexOf(lesson),listen=false,mode){
  checkpoint();cleanTurns=0;turns=0
  prepare(index,mode||(lesson===lessons[index]?lesson.hand:suggestedPart(index)))
- reading=false;document.body.classList.remove('reading');$('#score').hidden=true;$('#reading').textContent='Leitura de oitavas';$('#next').textContent='Continuar';$('#reset').onclick=()=>reset()
+ reading=false;document.body.classList.remove('reading');$('#score').hidden=true;$('#reading').textContent=tr('readingBtn');$('#next').textContent=tr('continueBtn');$('#reset').onclick=()=>reset()
  for(const k of Object.values(keys))k.classList.remove('ok','bad','held','held-lh')
  voices.forEach((_,n)=>stopVoice(n))
  if(lesson!==lessons[index])$('#tempo').value=lessons[index].tempo
  events=[];lesson=lessons[index];demo=listen;i=errors=run=0;times=[];misses={};particles=[];activeNotes=[]
- $('#meta').textContent=lesson.genre.toUpperCase()+(lesson.level?'　 /　 NÍVEL '+lesson.level:'　 /　 TÉCNICA')
- $('#title').textContent=lesson.name
- $('#info').textContent=lesson.key+' · '+(lesson.hand==='juntas'?'Ambas as mãos':'Mão '+lesson.hand)+' · '+lesson.notes.length+' entradas'
- $('#feedback').textContent=demo?'Ouve a frase e acompanha a dedilhação.':(timed?'Começa quando quiseres. Vou medir o intervalo entre notas. ':'Toca as teclas iluminadas para avançar. ')+lesson.tip
- $('#play').textContent=demo?'■　Parar':'▶　Ouvir'
+ const loc=localizedLesson(index,lesson)
+ $('#meta').textContent=loc.genre.toUpperCase()+'　 /　 '+(lesson.level?tr('levelTag',{level:lesson.level}):tr('techniqueTag'))
+ $('#title').textContent=loc.name
+ $('#info').textContent=loc.key+' · '+(lesson.hand==='juntas'?tr('bothHandsLabel'):tr('singleHandLabel',{hand:localizedPart(lesson.hand)}))+' · '+tr('entriesCount',{count:lesson.notes.length})
+ $('#feedback').textContent=demo?tr('demoFeedback'):(timed?tr('timedPrompt'):tr('guidedPrompt'))+loc.tip
+ $('#play').textContent=demo?tr('playStop'):tr('playListen')
  $('#tempo').disabled=demo
  tempoView();resetPedalScore()
  $('#guided').classList.toggle('active',!timed)
  $('#timed').classList.toggle('active',timed)
  $('#source').href=lesson.source
- $('#source').textContent=lesson.teacher+(lesson.source?' ↗':'')
+ $('#source').textContent=loc.teacher+(lesson.source?' ↗':'')
  roundTempo=Number($('#tempo').value);drillGoal=loop?Math.max(roundTempo,lesson.tempo):0
  review(index)
  start=now();from=0;update()
@@ -76,16 +77,16 @@ function update(){
  const sides=lesson.hand==='juntas'?[true,false]:[lesson.hand==='esquerda']
  $('#cue').textContent=row.length?sides.map(left=>{
   const notes=row.filter(e=>e.left===left&&!collected.has(e.n))
-  return notes.length?(left?'Esq. · ':'Dir. · ')+notes.map(e=>pitch(e.n)+' ('+e.f+')').join('  '):''
- }).filter(Boolean).join('\n'):'Concluído'
+  return notes.length?(left?tr('cueLeft'):tr('cueRight'))+notes.map(e=>pitch(e.n)+' ('+e.f+')').join('  '):''
+ }).filter(Boolean).join('\n'):tr('completed')
  $('#hand').innerHTML=row.length?sides.map(left=>{
   const active=row.filter(e=>e.left===left).map(e=>e.f)
-  return '<div>'+('<svg viewBox="0 0 110 120"><g transform="'+(left?'translate(110 0) scale(-1 1)':'')+'"><path stroke="#e2e8f880" fill="#ffffff12" stroke-width="2" d="M40 114 Q35 98 9 69 Q1 49 18 58 L32 72 V26 Q40 9 48 26 V55 V15 Q56 -1 64 15 V55 V22 Q72 6 80 22 V61 V39 Q88 23 96 39 V81 Q96 94 85 114"/></g>'+[13,40,56,72,88].map((a,j)=>'<circle cx="'+(left?110-a:a)+'" cy="'+[62,25,14,22,39][j]+'" r="9.5" fill="'+(active.includes(j+1)?(left?'#c4a5ff':'#5ce6c4'):'#2a3145')+'"/><text text-anchor="middle" x="'+(left?110-a:a)+'" y="'+[66,29,18,26,43][j]+'" font-size="11.5" font-weight="700" fill="'+(active.includes(j+1)?'#071814':'#e6eaf5')+'">'+(j+1)+'</text>').join('')+'</svg>')+(left?'Esquerda':'Direita')+'</div>'
+  return '<div>'+('<svg viewBox="0 0 110 120"><g transform="'+(left?'translate(110 0) scale(-1 1)':'')+'"><path stroke="#e2e8f880" fill="#ffffff12" stroke-width="2" d="M40 114 Q35 98 9 69 Q1 49 18 58 L32 72 V26 Q40 9 48 26 V55 V15 Q56 -1 64 15 V55 V22 Q72 6 80 22 V61 V39 Q88 23 96 39 V81 Q96 94 85 114"/></g>'+[13,40,56,72,88].map((a,j)=>'<circle cx="'+(left?110-a:a)+'" cy="'+[62,25,14,22,39][j]+'" r="9.5" fill="'+(active.includes(j+1)?(left?'#c4a5ff':'#5ce6c4'):'#2a3145')+'"/><text text-anchor="middle" x="'+(left?110-a:a)+'" y="'+[66,29,18,26,43][j]+'" font-size="11.5" font-weight="700" fill="'+(active.includes(j+1)?'#071814':'#e6eaf5')+'">'+(j+1)+'</text>').join('')+'</svg>')+(left?tr('partLeft'):tr('partRight'))+'</div>'
  }).join(''):''
  $('#count').textContent=i+' / '+lesson.notes.length
  $('#progress div').style.width=100*i/lesson.notes.length+'%'
  $('#accuracy').textContent=!demo&&i+errors?Math.round(100*i/(i+errors))+'%':'—'
- $('#streak').textContent=demo?'—':run+' notas'
+ $('#streak').textContent=demo?'—':tr('notesCount',{count:run})
 }
 function advance(t){
  const n=lesson.notes[i]
@@ -107,23 +108,23 @@ function hit(n,v=88,eventTime=now()){
  if(k){k.classList.add(right?'ok':'bad');setTimeout(()=>k.classList.remove('ok','bad'),240)}
  if(!right){logAttack(true)
   errors++;run=0;misses[target]=(misses[target]||0)+1
-  $('#feedback').textContent='Tocaste '+noteName(n)+'. Procura '+noteName(target)+' mais à '+(n>target?'esquerda.':'direita.')
+  $('#feedback').textContent=tr('wrongNote',{played:noteName(n),target:noteName(target),dir:n>target?tr('dirLeft'):tr('dirRight')})
   update();return
  }
  if(!collected.size)firstAttack=t
  collected.add(n)
  activateNote(targetObj,t)
  if(collected.size<row.length){
-  update();$('#feedback').textContent=timed?'Toca o acorde em conjunto.':'Completa as notas iluminadas para avançar.'
+  update();$('#feedback').textContent=timed?tr('chordTimed'):tr('chordGuided')
   return
  }
- let msg='Boa! '+lesson.tip
+ let msg=tr('goodPrefix')+localizedLesson(lessons.indexOf(lesson),lesson).tip
  if(timed&&(i||loop&&turns&&from)){
   const previous=i?i-1:lesson.notes.length-1
   const delta=firstAttack-start-interval(previous)
   logAttack(false,delta/interval(previous))
   times.push(delta*beat()/interval(previous))
-  msg=Math.abs(delta)<interval(previous)*.15?'No tempo. Mantém o pulso.':Math.round(Math.abs(delta))+' ms '+(delta>0?'mais tarde. Encurta o intervalo.':'mais cedo. Dá mais espaço às notas.')
+  msg=Math.abs(delta)<interval(previous)*.15?tr('onTime'):delta>0?tr('lateMsg',{ms:Math.round(Math.abs(delta))}):tr('earlyMsg',{ms:Math.round(Math.abs(delta))})
  }
  if(!timed||!(i||loop&&turns&&from))logAttack()
  assessAttack(i,firstAttack)
@@ -133,12 +134,12 @@ function hit(n,v=88,eventTime=now()){
   if(loop){finishTurn(attackTime);return}
   record()
   const worst=Object.keys(misses).sort((a,b)=>misses[b]-misses[a])[0]
-  msg=(errors?'Repete devagar a passagem para '+noteName(+worst)+' ('+misses[worst]+' erros nessa nota).':'Sem erros! '+(timed?'':'Experimenta agora o modo Ritmo.'))
+  msg=(errors?tr('repeatSlow',{note:noteName(+worst),count:misses[worst]}):tr('noErrors')+(timed?'':tr('tryTimed')))
   if(timed){
    const avg=Math.round(times.reduce((s,d)=>s+Math.abs(d),0)/times.length/beat()*100)
-   msg+=' Desvio médio de '+avg+'%. '+(avg>15?'Baixa o andamento e repete.':'Mantiveste um pulso regular.')
+   msg+=tr('avgDeviation',{avg})+(avg>15?tr('slowDown'):tr('steadyPulse'))
   }
-  if(!pedalPass({pedalStats}))msg='Pedal abaixo de 80%. Revê as indicações por compasso. '+errors+' erros de notas.'
+  if(!pedalPass({pedalStats}))msg=tr('pedalLowFinish',{errors})
   $('#feedback').textContent=msg
   })
   return
@@ -149,13 +150,13 @@ on('reset',()=>reset())
 on('play',()=>{if(!muted&&window.AudioContext){loadPiano();ctx.resume()}reset(undefined,!demo)})
 for(const m of ['guided','timed'])on(m,()=>{timed=m==='timed';reset()})
 $('#tempo').oninput=()=>reset()
-on('audioBtn',()=>{muted=!muted;$('#audioBtn').textContent=muted?'Sem som':'Som ligado';if(muted)voices.forEach((_,n)=>stopVoice(n))})
+on('audioBtn',()=>{muted=!muted;$('#audioBtn').textContent=muted?tr('soundOff'):tr('soundOn');if(muted)voices.forEach((_,n)=>stopVoice(n))})
 on('library',()=>{
  const line=id=>{
-  const l=lessons[id]
-  return '<button data-id="'+id+'"><small>'+l.genre+' · '+'100% = '+reference(id)+' BPM '+(passed(id)?' ✓':'')+'</small>'+l.name+' · '+(scores[id]?modes.map(m=>(solved(id,m)?'✓ ':'')+m).join(' / '):l.hand)+'</button>'
+  const l=localizedLesson(id,lessons[id])
+  return '<button data-id="'+id+'"><small>'+l.genre+' · '+'100% = '+reference(id)+' BPM '+(passed(id)?' ✓':'')+'</small>'+l.name+' · '+(scores[id]?modes.map(m=>(solved(id,m)?'✓ ':'')+localizedPart(m)).join(' / '):localizedPart(l.hand))+'</button>'
  }
- show('<h2>Plano de estudo</h2><p>Escolhe qualquer peça ou define o nível mínimo das próximas sessões neste navegador.</p><select id="level">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===floorLevel?'selected':'')+'>A partir do nível '+n+'</option>').join('')+'</select><button id="raise">Subir de nível ↑</button><p>Para avançar automaticamente, completa uma ronda em Ritmo sem erros e com desvio médio até 15%. Nas peças, pratica a direita, a esquerda e por fim ambas. Só a execução conjunta conclui a peça. As dedilhações são sugestões automáticas.</p>'+[1,2,3,4,5].map(n=>'<h3>Nível '+n+'</h3>'+course.filter(id=>lessons[id].level===n).map(line).join('')).join('')+'<h3>Técnica e blues</h3>'+[0,1,2,3,4].map(line).join('')+'<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/19673774/">Estudo sobre pausas ↗</a><a target="_blank" rel="noopener" href="https://pianoadventures.com/product/adult-piano-adventures-all-in-one-course-book-1/">Método para adultos ↗</a>')
+ show('<h2>'+tr('libraryTitle')+'</h2><p>'+tr('libraryIntro')+'</p><select id="level">'+[1,2,3,4,5].map(n=>'<option value="'+n+'" '+(n===floorLevel?'selected':'')+'>'+tr('libraryLevelOption',{n})+'</option>').join('')+'</select><button id="raise">'+tr('libraryRaiseBtn')+'</button><p>'+tr('libraryRules')+'</p>'+[1,2,3,4,5].map(n=>'<h3>'+tr('libraryLevelHeading',{n})+'</h3>'+course.filter(id=>lessons[id].level===n).map(line).join('')).join('')+'<h3>'+tr('libraryTechHeading')+'</h3>'+[0,1,2,3,4].map(line).join('')+'<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/19673774/">'+tr('libraryPauseLink')+'</a><a target="_blank" rel="noopener" href="https://pianoadventures.com/product/adult-piano-adventures-all-in-one-course-book-1/">'+tr('libraryMethodLink')+'</a>')
  const choose=n=>{
   floorLevel=n
   try{localStorage.setItem('minimumLevel',n)}catch{}
@@ -163,24 +164,24 @@ on('library',()=>{
  }
  $('#level').onchange=e=>choose(+e.target.value)
  if(Math.max(floorLevel,lesson.level||1)===5){
-  $('#raise').disabled=true;$('#raise').textContent='Já estás no nível 5'
+  $('#raise').disabled=true;$('#raise').textContent=tr('libraryMaxLevel')
  }
  on('raise',()=>choose(Math.min(5,Math.max(floorLevel,lesson.level||1)+1)))
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{$('dialog').close();beginBlock(+b.dataset.id)})
 })
 on('skip',()=>beginBlock(reading?repertoire():after(lessons.indexOf(lesson))))
-on('help',()=>show('<h2>Como praticar</h2><p>Escolhe um exercício e usa Ouvir para ver a demonstração. Toca com o rato, com as teclas A S D F G H J K L do computador ou liga um piano por USB e permite o acesso MIDI no Chrome ou Edge. Dó central = Dó4 (60).</p><p>Guiado espera pela nota certa. Ritmo também mede o tempo entre acertos, a partir da primeira nota. Nas escalas cada nota vale uma pulsação. Alterar o andamento reinicia a tentativa.</p><p>Na pauta, clica num compasso para o repetir ou usa Shift e clica no último para alargar o intervalo. Em Ouvir o loop toca sozinho. Seleciona Peça inteira para sair. As notas douradas mostram ♯ e as cor-de-rosa mostram ♭. A mesma tecla preta pode ter os dois nomes.</p><p>C é Dó, D Ré, E Mi, F Fá, G Sol, A Lá e B Si. O número entre parênteses é o dedo sugerido. No modo Guiado podes construir um acorde nota a nota. No Ritmo toca as notas do acorde num intervalo de 190 ms. O MIDI identifica a tecla, não o dedo. Desliga o som da aplicação se já ouvires o teu piano.</p>'))
+on('help',()=>show(tr('helpHtml')))
 document.addEventListener('keydown',e=>{if(e.target.type==='number')return;const n=shortcuts[e.key.toLowerCase()];if(n&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)hit(n)})
 document.addEventListener('keyup',e=>release(shortcuts[e.key.toLowerCase()]))
 let access
 on('midi',async()=>{
  try{
   if(!muted&&window.AudioContext){loadPiano();ctx.resume()}
-  if(!window.isSecureContext)return show('<h2>Ligação segura necessária</h2>Para usar MIDI na NAS abre o endereço HTTPS com certificado válido. Liga o piano ao computador onde tens o navegador aberto.')
+  if(!window.isSecureContext)return show(tr('midiHttpsHtml'))
   access??=await navigator.requestMIDIAccess()
   function connect(){
    const inputs=[...access.inputs.values()]
-   $('#midi').textContent=inputs.length?'● MIDI · '+inputs.length:'○ À espera de MIDI'
+   $('#midi').textContent=inputs.length?tr('midiConnected',{count:inputs.length}):tr('midiWaiting')
    pedal(null)
    for(const port of inputs)port.onmidimessage=({data:[s,n,v],timeStamp:stamp})=>{
     if((s&240)===176&&n===64)pedal(v,stamp)
@@ -189,7 +190,7 @@ on('midi',async()=>{
    }
   }
   access.onstatechange=connect;connect()
- }catch{show('<h2>MIDI indisponível</h2>Abre no Chrome ou Edge e permite o acesso a dispositivos MIDI nas definições do site. Podes continuar com as letras do teclado.')}
+ }catch{show(tr('midiUnavailableHtml'))}
 })
 wireTempo();wireParts();wireSheet();on('advice',lessonAdvice);on('pedalGoal',lessonAdvice)
 const themeBtn=$('#themeToggle')
@@ -204,6 +205,50 @@ if(themeBtn){
  applyTheme(document.documentElement.dataset.theme==='light'?'light':'dark')
  themeBtn.onclick=()=>applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light')
 }
+function refreshLocalizedUI(){
+ $('#audioBtn').textContent=muted?tr('soundOff'):tr('soundOn')
+ if(access){
+  const count=[...access.inputs.values()].length
+  $('#midi').textContent=count?tr('midiConnected',{count}):tr('midiWaiting')
+ }else $('#midi').textContent=tr('midiConnect')
+ if(typeof physical!=='undefined'){
+  $('#pedal').textContent=tr('pedalPrefix')+(physical===null?'—':physical?tr('pedalDown'):tr('pedalUp'))
+ }
+ if(since===null&&!elapsed)$('#session').textContent=tr('sessionIdle')
+ else if(since===null)$('#session').textContent=tr('sessionResume')
+ $('#sheetToggle').textContent=$('#staves').hidden?tr('sheetClosed'):tr('sheetOpen')
+ if(reading){
+  $('#reading').textContent=tr('readingBack')
+  $('#title').textContent=tr('readingTitle')
+  $('#meta').textContent=tr('readingMeta')
+  $('#info').textContent=tr('readingInfo')
+  $('#source').textContent=tr('readingSource')
+  $('#feedback').textContent=tr('readingStartMsg')
+  $('#next').textContent=i>=deck.length?tr('readingNewRound'):tr('readingShowHint')
+  drawScore()
+ }else if(lesson){
+  const idx=lessons.indexOf(lesson)
+  if(scores[idx]){
+   lesson.key=idx===6?tr('keyReduced'):[11,15].includes(idx)?tr('keyBassAdapted'):idx===7?tr('keyIntermediate'):tr('keyFull')
+   lesson.tip=tr('pieceTipDefault')
+  }
+  const loc=localizedLesson(idx,lesson)
+  $('#reading').textContent=tr('readingBtn')
+  $('#meta').textContent=loc.genre.toUpperCase()+'　 /　 '+(lesson.level?tr('levelTag',{level:lesson.level}):tr('techniqueTag'))
+  $('#title').textContent=loc.name
+  $('#info').textContent=loc.key+' · '+(lesson.hand==='juntas'?tr('bothHandsLabel'):tr('singleHandLabel',{hand:localizedPart(lesson.hand)}))+' · '+tr('entriesCount',{count:lesson.notes.length})
+  $('#feedback').textContent=demo?tr('demoFeedback'):(timed?tr('timedPrompt'):tr('guidedPrompt'))+loc.tip
+  $('#source').textContent=loc.teacher+(lesson.source?' ↗':'')
+  $('#play').textContent=demo?tr('playStop'):tr('playListen')
+  $('#next').textContent=tr('continueBtn')
+  tempoView();paintPedal();review(idx);update()
+  page=-1;syncSheet(demo?Math.max(0,i-1):i)
+ }
+ if($('dialog').open)$('dialog').close()
+}
+const langBtn=$('#langToggle')
+if(langBtn)langBtn.onclick=()=>setLang(currentLang==='pt-PT'?'en-US':'pt-PT')
+applyStaticI18n()
 const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
 reset(journal.find(r=>r.index>=0)?.index??0)
 const stars=Array.from({length:95},()=>[Math.random(),Math.random(),Math.random()])

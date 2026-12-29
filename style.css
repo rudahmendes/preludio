@@ -322,6 +322,29 @@ header.topbar {
   border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
 }
 
+.btn-lang {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  padding: 0 11px;
+  min-height: 38px;
+  gap: 5px;
+  font: 600 12px/1 var(--font-sans);
+  letter-spacing: 0.04em;
+}
+
+.btn-lang .lang-active {
+  color: var(--accent-primary);
+}
+
+.btn-lang .lang-muted {
+  color: var(--text-muted);
+}
+
+.btn-lang .lang-sep {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
 .btn-icon {
   padding: 0;
   width: 38px;

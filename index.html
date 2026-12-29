@@ -19,7 +19,7 @@
           <path d="M4 13v10M12 5v22M20 9v14M28 4v13"/>
         </svg>
         <span>Prelúdio</span>
-        <span class="version-pill" aria-label="Versão 2">v2</span>
+        <span class="version-pill" aria-label="Version 2">v2</span>
       </strong>
 
       <span class="space"></span>
@@ -28,16 +28,17 @@
         <span id="pedal" class="status-pill">NP-12 · Pedal —</span>
         <button id="history" class="btn-ghost">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/></svg>
-          <span>Evolução</span>
+          <span data-i18n="history">Evolução</span>
         </button>
-        <button id="session" class="btn-subtle">Sessão · 30 min</button>
-        <button id="audioBtn" class="btn-subtle">Som ligado</button>
-        <button id="midi" class="btn-midi">◉ Ligar MIDI</button>
-        <button id="themeToggle" class="btn-icon" type="button" aria-label="Alternar tema claro e escuro" aria-pressed="false" title="Alternar tema claro e escuro">
+        <button id="session" class="btn-subtle" data-i18n="sessionIdle">Sessão · 30 min</button>
+        <button id="audioBtn" class="btn-subtle" data-i18n="soundOn">Som ligado</button>
+        <button id="midi" class="btn-midi" data-i18n="midiConnect">◉ Ligar MIDI</button>
+        <button id="langToggle" class="btn-lang" type="button" aria-label="Switch language (Portuguese / English)" title="Switch language (Portuguese / English)"><span class="lang-active">PT</span><span class="lang-sep" aria-hidden="true">/</span><span class="lang-muted">EN</span></button>
+        <button id="themeToggle" class="btn-icon" type="button" data-i18n-aria="themeLabel" data-i18n-title="themeLabel" aria-label="Alternar tema claro e escuro" aria-pressed="false" title="Alternar tema claro e escuro">
           <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <button id="help" class="btn-icon" aria-label="Ajuda" title="Como praticar">
+        <button id="help" class="btn-icon" data-i18n-aria="helpLabel" data-i18n-title="helpTitle" aria-label="Ajuda" title="Como praticar">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
         </button>
       </div>
@@ -55,29 +56,29 @@
         </div>
       </div>
       <div class="tools">
-        <button id="reading" class="btn-outline">Leitura de oitavas</button>
+        <button id="reading" class="btn-outline" data-i18n="readingBtn">Leitura de oitavas</button>
         <button id="library" class="btn-surface">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-          <span>Plano de estudo</span>
+          <span data-i18n="libraryBtn">Plano de estudo</span>
         </button>
       </div>
     </section>
 
     <section id="hands" class="hands-bar" hidden>
-      <div class="group hand-switch" role="group" aria-label="Seleção de mão">
-        <button data-part="direita"><span class="part-dot rh" aria-hidden="true"></span>Direita</button>
-        <button data-part="esquerda"><span class="part-dot lh" aria-hidden="true"></span>Esquerda</button>
-        <button data-part="juntas">Ambas</button>
+      <div class="group hand-switch" role="group" data-i18n-aria="handsGroupAria" aria-label="Seleção de mão">
+        <button data-part="direita"><span class="part-dot rh" aria-hidden="true"></span><span data-i18n="partRight">Direita</span></button>
+        <button data-part="esquerda"><span class="part-dot lh" aria-hidden="true"></span><span data-i18n="partLeft">Esquerda</span></button>
+        <button data-part="juntas"><span data-i18n="partBoth">Ambas</span></button>
       </div>
       <button id="advice" class="btn-subtle">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Z"/><path d="M9 21h6"/></svg>
-        <span>Dicas da peça</span>
+        <span data-i18n="adviceBtn">Dicas da peça</span>
       </button>
       <span class="legend-pill">
-        <b class="acc-sharp">♯ Sustenido</b>
-        <b class="acc-flat">♭ Bemol</b>
+        <b class="acc-sharp" data-i18n="legendSharp">♯ Sustenido</b>
+        <b class="acc-flat" data-i18n="legendFlat">♭ Bemol</b>
         <span class="legend-sep" aria-hidden="true">·</span>
-        <span>1 polegar → 5 mindinho</span>
+        <span data-i18n="legendFingers">1 polegar → 5 mindinho</span>
       </span>
     </section>
 
@@ -87,26 +88,26 @@
           <button id="sheetToggle" class="btn-compact">Pauta ▾</button>
           <b id="measure"></b>
           <div class="page-nav">
-            <button id="previousPage" class="btn-compact" aria-label="Compassos anteriores" title="Compassos anteriores">
+            <button id="previousPage" class="btn-compact" data-i18n-aria="prevBars" data-i18n-title="prevBars" aria-label="Compassos anteriores" title="Compassos anteriores">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
-            <button id="nextPage" class="btn-compact" aria-label="Compassos seguintes" title="Compassos seguintes">
+            <button id="nextPage" class="btn-compact" data-i18n-aria="nextBars" data-i18n-title="nextBars" aria-label="Compassos seguintes" title="Compassos seguintes">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
-          <span class="loop-label">Loop</span>
-          <input id="barA" aria-label="Primeiro compasso" type="number" min="1" value="1">
-          <span class="loop-sep">até</span>
-          <input id="barB" aria-label="Último compasso" type="number" min="1" value="1">
+          <span class="loop-label" data-i18n="loopLabel">Loop</span>
+          <input id="barA" data-i18n-aria="loopFromAria" aria-label="Primeiro compasso" type="number" min="1" value="1">
+          <span class="loop-sep" data-i18n="loopTo">até</span>
+          <input id="barB" data-i18n-aria="loopToAria" aria-label="Último compasso" type="number" min="1" value="1">
           <button id="repeat" class="btn-compact">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-            <span>Repetir</span>
+            <span data-i18n="repeatBtn">Repetir</span>
           </button>
-          <button id="whole" class="btn-compact">Peça inteira</button>
+          <button id="whole" class="btn-compact" data-i18n="wholeBtn">Peça inteira</button>
         </section>
         <div id="staves"></div>
         <div id="pedalDock">
-          <button id="pedalGoal" class="pedal-bar" title="Indicações de pedal"></button>
+          <button id="pedalGoal" class="pedal-bar" data-i18n-title="pedalCueTitle" title="Indicações de pedal"></button>
         </div>
       </div>
 
@@ -121,30 +122,30 @@
       <div id="progress"><div></div></div>
 
       <section class="controls">
-        <button id="reset" class="btn-icon-control" title="Recomeçar" aria-label="Recomeçar">
+        <button id="reset" class="btn-icon-control" data-i18n-title="resetTitle" data-i18n-aria="resetTitle" title="Recomeçar" aria-label="Recomeçar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
         <button id="play">▶ Ouvir</button>
-        <div class="group mode-switch" role="group" aria-label="Modo de prática">
-          <button id="guided">Guiado</button>
-          <button id="timed">Ritmo</button>
+        <div class="group mode-switch" role="group" data-i18n-aria="modeGroupAria" aria-label="Modo de prática">
+          <button id="guided" data-i18n="guided">Guiado</button>
+          <button id="timed" data-i18n="timed">Ritmo</button>
         </div>
         <div class="speed">
           <input id="tempo" type="hidden" value="60">
           <span>25%</span>
-          <input id="percent" list="normalTempo" aria-label="Andamento em percentagem" type="range" min="25" max="125" step="1">
+          <input id="percent" list="normalTempo" data-i18n-aria="tempoAria" aria-label="Andamento em percentagem" type="range" min="25" max="125" step="1">
           <datalist id="normalTempo"><option value="100"></option></datalist>
           <span>125%</span>
           <div class="tempo-readout">
             <output></output>
-            <button type="button" id="tempoBase" title="Voltar a 100%"></button>
+            <button type="button" id="tempoBase" data-i18n-title="tempoBaseTitle" title="Voltar a 100%"></button>
           </div>
         </div>
         <button id="skip" class="btn-subtle">
-          <span>Seguinte</span>
+          <span data-i18n="skipBtn">Seguinte</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
-        <button id="extra" class="btn-accent-soft">+10 min</button>
+        <button id="extra" class="btn-accent-soft" data-i18n="extraBtn">+10 min</button>
         <b id="count"></b>
       </section>
     </article>
@@ -153,40 +154,41 @@
 
     <footer class="telemetry">
       <div class="telemetry-card telemetry-main">
-        <small>ORIENTAÇÃO</small>
+        <small data-i18n="guidanceHeading">ORIENTAÇÃO</small>
         <p id="feedback" aria-live="polite"></p>
       </div>
       <div class="telemetry-card telemetry-metric">
-        <small>PRECISÃO</small>
+        <small data-i18n="accuracyHeading">PRECISÃO</small>
         <p id="accuracy"></p>
       </div>
       <div class="telemetry-card telemetry-metric">
-        <small>SEQUÊNCIA</small>
+        <small data-i18n="streakHeading">SEQUÊNCIA</small>
         <p id="streak"></p>
       </div>
     </footer>
 
     <section id="review" class="review-card">
       <span></span>
-      <button id="next" class="btn-primary-soft">Continuar</button>
+      <button id="next" class="btn-primary-soft" data-i18n="continueBtn">Continuar</button>
     </section>
 
     <p class="credit">
       Salamander Grand Piano · Alexander Holm ·
       <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> ·
-      <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener">Amostras via Tone.js</a>
+      <a href="https://tonejs.github.io/audio/salamander/" target="_blank" rel="noopener" data-i18n="creditSamples">Amostras via Tone.js</a>
     </p>
   </main>
 
   <dialog>
     <form method="dialog">
-      <button class="dialog-close" aria-label="Fechar">
+      <button class="dialog-close" data-i18n-aria="closeAria" aria-label="Fechar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </form>
     <div id="content"></div>
   </dialog>
 
+  <script src="i18n.js"></script>
   <script src="menuet.js"></script>
   <script src="samples.js"></script>
   <script src="engine.js"></script>
